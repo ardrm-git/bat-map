@@ -1,0 +1,13 @@
+{
+  "name": "bat-map",
+  "private": true,
+  "description": "Build, audit and test tools for the Bat-Borne Disease Map",
+  "scripts": {
+    "build": "node build/build-data.js",
+    "audit": "node build/audit.js"
+  },
+  "devDependencies": {
+    "d3": "7.9.0",
+    "playwright": "1.63.0"
+  }
+}
