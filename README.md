@@ -4,7 +4,7 @@ An interactive map of bat-borne disease outbreaks across Asia and Africa. It sho
 
 ![Map preview](thumb.png)
 
-**Live map:** https://artfuldodgeram.github.io/test/ *(available once GitHub Pages is turned on for this repository)*
+**Live map:** https://artfuldodgeram.github.io/bat-map/ *(available once GitHub Pages is turned on for this repository)*
 
 ## Data sources
 
