@@ -1,0 +1,2452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bat-Borne Disease Map — Asia and Africa</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<meta name="claude:search" content="An interactive map of bat-borne disease across Asia and Africa. It plots outbreaks of Nipah virus, Marburg, Ebola and Bombali virus, SARS-related bat coronaviruses and bat lyssaviruses, alongside the ranges and migration routes of the reservoir bat species and recent forest-loss figures. Filter by pathogen and year, play the timeline, and click any event for case counts and the source. Also described as a zoonotic spillover map, a filovirus and henipavirus outbreak tracker, or a One Health surveillance map.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<style>
+  :root{
+    --surface-0:#0e1317;
+    --surface-1:#141a1f;
+    --surface-2:#1b232a;
+    --surface-3:#243039;
+    --line:#2d3b45;
+    --text-primary:#eef3f6;
+    --text-secondary:#93a4b1;
+    /* #6b7d8a failed WCAG AA for normal-size text on every surface (4.38:1 at best, and this
+       token is used at 9.5-11.5px throughout). Lightened to clear 4.5:1 on surfaces 0, 1 and 2,
+       which is everywhere it actually appears, while staying clearly below text-secondary. */
+    --text-tertiary:#7b8c99;
+
+    --land:#273039;
+    --land-hi:#303b45;
+
+    --series-blue:#338ced;
+    --series-orange:#e76624;
+    --series-aqua:#00a888;
+    /* Forest-loss ramp: sequential single hue, light→dark reversed for a dark surface.
+       Validated against surface-0: lightness is monotonic (L .517→.797) and every step
+       clears 3.26:1, so the faintest step still reads as shaded rather than as absent. */
+    --fl-1:#8f5a27; --fl-2:#ab6b24; --fl-3:#c57d20; --fl-4:#de941f; --fl-5:#f3ae38;
+
+    --sev-1:#b6d5f8;
+    --sev-2:#84b9f3;
+    --sev-3:#519ced;
+    --sev-4:#2370cd;
+    --sev-5:#1757ac;
+
+    --critical:#eb6263;
+    --div-up:#eb6263;
+    --div-down:#338ced;
+    --div-mid:#383838;
+
+    --rail:300px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--surface-0);color:var(--text-primary);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:14px;line-height:1.5;overflow:hidden;
+  }
+  button{font:inherit;color:inherit}
+
+  #app{display:flex;height:100%;width:100%}
+
+  /* ---------- rail ---------- */
+  #rail{
+    width:var(--rail);flex:0 0 var(--rail);background:var(--surface-1);
+    border-right:1px solid var(--line);display:flex;flex-direction:column;
+    overflow-y:auto;overscroll-behavior:contain;
+  }
+  .rail-head{padding:18px 18px 14px;border-bottom:1px solid var(--line)}
+  .rail-head h1{margin:0 0 4px;font-size:16px;line-height:1.3;letter-spacing:-0.01em}
+  .rail-head p{margin:0;font-size:12px;color:var(--text-secondary)}
+  .asof{margin-top:10px;font-size:11px;color:var(--text-tertiary);
+    display:flex;align-items:center;gap:6px}
+  .asof .dot{width:6px;height:6px;border-radius:50%;background:var(--text-tertiary);flex:0 0 6px}
+  .asof.live .dot{background:var(--series-aqua);box-shadow:0 0 0 0 rgba(0,168,136,.6);
+    animation:beat 2.6s ease-out infinite}
+  @keyframes beat{0%{box-shadow:0 0 0 0 rgba(0,168,136,.55)}70%{box-shadow:0 0 0 7px rgba(0,168,136,0)}
+    100%{box-shadow:0 0 0 0 rgba(0,168,136,0)}}
+
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);
+    border-bottom:1px solid var(--line)}
+  .stat{background:var(--surface-1);padding:9px 12px}
+  .stat .n{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+    line-height:1.2}
+  .stat .k{font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-tertiary);
+    margin-top:1px}
+  .stat.alert .n{color:var(--critical)}
+
+  .sec{padding:14px 18px;border-bottom:1px solid var(--line)}
+  .sec h2{
+    margin:0 0 10px;font-size:11px;font-weight:600;letter-spacing:0.07em;
+    text-transform:uppercase;color:var(--text-tertiary);
+  }
+
+  .chk{
+    display:flex;align-items:center;gap:9px;padding:5px 0;cursor:pointer;
+    font-size:13px;color:var(--text-primary);
+  }
+  .chk input{appearance:none;margin:0;width:15px;height:15px;flex:0 0 15px;
+    border:1.5px solid var(--line);border-radius:4px;background:var(--surface-2);
+    cursor:pointer;position:relative;transition:.12s}
+  .chk input:checked{background:var(--series-blue);border-color:var(--series-blue)}
+  .chk input:checked::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;
+    border:solid var(--surface-0);border-width:0 2px 2px 0;transform:rotate(42deg)}
+  .chk input[type=radio]{border-radius:50%}
+  .chk input[type=radio]:checked{background:var(--series-aqua);border-color:var(--series-aqua)}
+  .chk input[type=radio]:checked::after{left:3.5px;top:3.5px;width:4px;height:4px;border:0;
+    border-radius:50%;background:var(--surface-0);transform:none}
+  .chk:hover{color:#fff}
+  .chk .glyph{flex:0 0 16px;display:flex;justify-content:center}
+  .chk .cnt{margin-left:auto;font-size:11px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+  .chk .sci{font-style:italic}
+
+  .hint{font-size:11.5px;color:var(--text-tertiary);margin:8px 0 0;line-height:1.45}
+  #stats-note{padding:9px 18px 0;margin:0}
+  /* Long caveats belong on the page, but not in front of the controls: they fold away behind a
+     one-line summary. <details> is keyboard-operable and screen-reader-announced on its own. */
+  details.cav{margin:8px 0 0}
+  details.cav > summary{font-size:11.5px;color:var(--text-secondary);cursor:pointer;
+    list-style:none;display:flex;align-items:center;gap:5px;padding:2px 0}
+  details.cav > summary::-webkit-details-marker{display:none}
+  details.cav > summary::before{content:'';width:0;height:0;flex:0 0 auto;
+    border-left:4px solid var(--text-tertiary);border-top:3.5px solid transparent;
+    border-bottom:3.5px solid transparent;transition:transform .12s}
+  details.cav[open] > summary::before{transform:rotate(90deg)}
+  details.cav > summary:hover{color:var(--text-primary)}
+  details.cav > summary:focus-visible{outline:2px solid var(--series-blue);outline-offset:2px;
+    border-radius:3px}
+  details.cav .hint{margin-top:5px}
+
+  .btn{
+    background:var(--surface-2);border:1px solid var(--line);border-radius:7px;
+    padding:7px 11px;cursor:pointer;font-size:12.5px;transition:.12s;
+  }
+  .btn:hover{background:var(--surface-3);border-color:#3c4c58}
+  .btn.on{background:var(--series-blue);border-color:var(--series-blue);color:#07111c;font-weight:600}
+  .btnrow{display:flex;gap:7px;flex-wrap:wrap}
+
+  /* ---------- map ---------- */
+  #main{flex:1;position:relative;min-width:0;background:var(--surface-0)}
+  #map{display:block;width:100%;height:100%;cursor:grab}
+  #map.drag{cursor:grabbing}
+  .country{fill:var(--land);stroke:var(--surface-0);stroke-width:.5px;vector-effect:non-scaling-stroke}
+  .graticule{fill:none;stroke:#1d262d;stroke-width:.5px;vector-effect:non-scaling-stroke}
+  .range-fill{stroke:var(--series-aqua);stroke-width:1.25px;vector-effect:non-scaling-stroke;
+    fill:var(--series-aqua);fill-opacity:.14;pointer-events:none}
+  .range-hatch{fill:url(#hatch);pointer-events:none;stroke:none}
+  .mig{fill:none;stroke:var(--series-orange);stroke-width:2px;vector-effect:non-scaling-stroke;
+    stroke-linecap:round;opacity:.85;pointer-events:none}
+  .mig.flow-in{stroke-dasharray:9 7;animation:flow 1.6s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-16}}
+  @media (prefers-reduced-motion:reduce){
+    .mig.flow-in{animation:none}
+    .ring.pulse{animation:none}
+    .asof.live .dot{animation:none}
+  }
+  .chev{fill:var(--series-orange);stroke:var(--surface-0);stroke-width:.5px;
+    vector-effect:non-scaling-stroke;pointer-events:none}
+  .forest{stroke:var(--surface-0);stroke-width:.5px;vector-effect:non-scaling-stroke;
+    pointer-events:auto;cursor:default}
+
+  .evt{cursor:pointer}
+  .evt .mk{stroke:var(--surface-0);stroke-width:2px;transition:.12s}
+  .evt:hover .mk{stroke:#fff;stroke-width:2px}
+  .evt.sel .mk{stroke:#fff;stroke-width:2.5px}
+  .evt.reservoir .mk{fill:none !important;stroke-width:2px;stroke:var(--sev-2) !important}
+  .evt.reservoir:hover .mk{stroke:#fff !important}
+  .ring{fill:none;stroke:var(--critical);stroke-width:2px;pointer-events:none}
+  .ring.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out infinite}
+  @keyframes pulse{
+    0%{transform:scale(.7);opacity:.95}
+    100%{transform:scale(2.6);opacity:0}
+  }
+  .lbl{font-size:11px;fill:var(--text-primary);paint-order:stroke;
+    stroke:var(--surface-0);stroke-width:3px;stroke-linejoin:round;pointer-events:none;font-weight:500}
+  .lbl.sub{font-size:10px;fill:var(--text-secondary);font-weight:400}
+
+  /* ---------- overlays ---------- */
+  .float{position:absolute;background:rgba(20,26,31,.94);border:1px solid var(--line);
+    border-radius:10px;backdrop-filter:blur(8px)}
+
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+    clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  #legend{left:14px;top:14px;padding:11px 13px;max-width:230px}
+  #lg-toggle{display:none;border:1px solid var(--line);background:var(--surface-2);
+    color:var(--text-secondary);border-radius:6px;padding:3px 9px;font:inherit;font-size:11px;
+    letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+  #lg-toggle:hover{background:var(--surface-3)}
+  #legend.collapsed #lg-body{display:none}
+  #legend h3{margin:0 0 8px;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--text-tertiary);font-weight:600}
+  .lg-row{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text-secondary);
+    margin:3px 0}
+  .lg-ramp{display:flex;gap:2px;margin:5px 0 3px}
+  .lg-ramp span{height:9px;flex:1;border-radius:2px}
+  .lg-scale{display:flex;justify-content:space-between;font-size:10px;color:var(--text-tertiary);
+    font-variant-numeric:tabular-nums}
+
+  #zoombox{right:14px;top:14px;padding:5px;display:flex;flex-direction:column;gap:5px}
+  #zoombox button{width:30px;height:30px;border:0;background:transparent;border-radius:6px;
+    cursor:pointer;font-size:15px;color:var(--text-secondary);display:grid;place-items:center}
+  #zoombox button:hover{background:var(--surface-3);color:#fff}
+
+  #tip{position:absolute;pointer-events:none;z-index:40;background:rgba(14,19,23,.97);
+    border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;
+    max-width:260px;opacity:0;transition:opacity .1s;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  #tip .t-p{font-weight:600;margin-bottom:2px}
+  #tip .t-l{color:var(--text-secondary);font-size:11.5px}
+  #tip .t-n{margin-top:5px;font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--text-secondary)}
+
+  /* ---------- timeline ---------- */
+  #timeline{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;
+    width:min(690px,calc(100% - 28px));padding:11px 15px 13px}
+  .tl-top{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .tl-yr{font-size:13px;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:600;
+    white-space:nowrap}
+  .tl-cnt{font-size:11.5px;color:var(--text-tertiary);margin-left:auto;white-space:nowrap}
+  #play{width:28px;height:28px;flex:0 0 28px;border-radius:50%;border:1px solid var(--line);
+    background:var(--surface-2);cursor:pointer;display:grid;place-items:center;font-size:11px}
+  #play:hover{background:var(--surface-3)}
+  #speed{flex:0 0 auto;border:1px solid var(--line);background:var(--surface-2);border-radius:6px;
+    padding:3px 7px;font-size:11px;cursor:pointer;color:var(--text-secondary);
+    font-variant-numeric:tabular-nums}
+  #speed:hover{background:var(--surface-3);color:var(--text-primary)}
+  .tl-presets{display:flex;gap:3px;flex-wrap:wrap}
+  .tl-presets button{border:1px solid transparent;background:transparent;border-radius:5px;
+    padding:3px 7px;font-size:11px;cursor:pointer;color:var(--text-tertiary)}
+  .tl-presets button:hover{background:var(--surface-2);color:var(--text-primary)}
+  .tl-presets button.on{background:var(--surface-3);border-color:var(--line);color:var(--text-primary)}
+
+  .tl-track{position:relative;height:40px;touch-action:none;cursor:pointer}
+  .tl-spark{position:absolute;left:0;right:0;top:0;height:27px;display:flex;align-items:flex-end;gap:1px}
+  .tl-spark i{flex:1;background:var(--surface-3);border-radius:1px 1px 0 0;min-height:1px}
+  .tl-spark i.on{background:var(--series-blue)}
+  .tl-rail{position:absolute;left:0;right:0;top:29px;height:3px;border-radius:2px;background:var(--line)}
+  .tl-band{position:absolute;top:0;height:32px;background:rgba(51,140,237,.12);
+    border-left:1px solid var(--series-blue);border-right:1px solid var(--series-blue);cursor:grab}
+  .tl-band.drag{cursor:grabbing}
+  .tl-h{position:absolute;top:23px;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;
+    background:var(--series-blue);border:2px solid var(--surface-0);cursor:ew-resize;
+    box-shadow:0 1px 4px rgba(0,0,0,.5)}
+  .tl-h:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .tl-h-a{left:0}
+  .tl-h-b{left:100%}
+  .tl-ends{display:flex;justify-content:space-between;font-size:10px;color:var(--text-tertiary);
+    font-variant-numeric:tabular-nums;margin-top:2px}
+
+  /* ---------- seasonality ---------- */
+  .ss-row{display:flex;align-items:baseline;gap:7px;padding:3px 0;font-size:11.5px;
+    color:var(--text-secondary);line-height:1.35}
+  .ss-row .who{flex:1 1 auto;min-width:0}
+  .ss-row .who b{color:var(--text-primary);font-weight:600}
+  .ss-row .verdict{flex:0 0 auto;font-variant-numeric:tabular-nums}
+  .ss-row.hit .verdict{color:var(--sev-2);font-weight:600}
+  .ss-row .verdict .sh{color:var(--text-tertiary);font-weight:400;margin-left:4px}
+  .ss-row.flat .verdict{color:var(--text-tertiary)}
+
+  .d-season{margin:9px 0 0;padding:9px 10px;background:var(--surface-2);border-radius:6px}
+  .d-season > .lab{font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--text-tertiary);margin-bottom:5px}
+  .d-season .win{font-size:13px;color:var(--text-primary);font-weight:600;margin-bottom:3px}
+  .d-season .win.none{font-weight:500;color:var(--text-secondary);font-size:12px}
+  .d-season .sub{font-size:11px;color:var(--text-secondary);line-height:1.45;margin-top:3px}
+  .d-season svg{display:block;width:100%;height:auto;margin:6px 0 2px}
+  .d-season .mo{font-size:9px;fill:var(--text-tertiary)}
+  .d-season .mo.in{fill:var(--text-secondary)}
+
+  /* ---------- watchlist ---------- */
+  .wl-row{display:block;width:100%;text-align:left;background:none;border:0;padding:5px 6px;
+    border-radius:5px;cursor:pointer;font:inherit;color:var(--text-secondary)}
+  .wl-row:hover{background:var(--surface-2)}
+  .wl-row:focus-visible{outline:2px solid var(--series-blue);outline-offset:1px}
+  .wl-row .top{display:flex;align-items:baseline;gap:7px;font-size:11.5px;line-height:1.35}
+  .wl-row .top .who{flex:1 1 auto;min-width:0}
+  .wl-row .top .who b{color:var(--text-primary);font-weight:600}
+  .wl-row .top .loss{flex:0 0 auto;font-variant-numeric:tabular-nums;color:var(--text-secondary)}
+  .wl-row .top .loss .up{color:var(--fl-5)}
+  .wl-row .sub{font-size:10.5px;color:var(--text-tertiary);line-height:1.35;margin-top:1px}
+  .wl-row .never{color:var(--text-tertiary);font-style:italic}
+
+  /* ---------- surveillance: who has looked ---------- */
+  /* Ordinal single-hue (grey) ramp, brightest = most is known, faintest = nobody looked.
+     Deliberately not the blue severity ramp or the amber forest ramp. L runs .95 → .19,
+     monotonic, so it survives greyscale; every segment is also labelled in text below it. */
+  .sv-row{padding:6px 6px 7px;border-radius:5px}
+  .sv-row + .sv-row{border-top:1px solid var(--line)}
+  .sv-row .top{display:flex;align-items:baseline;gap:7px;font-size:11.5px;line-height:1.35}
+  .sv-row .top .who{flex:1 1 auto;min-width:0;color:var(--text-primary);font-weight:600}
+  .sv-row .top .frac{flex:0 0 auto;font-variant-numeric:tabular-nums;color:var(--text-secondary)}
+  .sv-bar{display:flex;gap:2px;height:7px;margin:5px 0 4px;border-radius:2px;overflow:hidden}
+  .sv-bar i{display:block;height:100%;border-radius:1px;min-width:2px}
+  .sv-bar i.sv-det{background:#eef3f6}
+  .sv-bar i.sv-ser{background:#a8b7c2}
+  .sv-bar i.sv-sur{background:#74858f}
+  .sv-bar i.sv-poo{background:#4a5862}
+  .sv-bar i.sv-unk{background:var(--surface-3);box-shadow:inset 0 0 0 1px var(--line)}
+  .sv-row .leg{font-size:10.5px;color:var(--text-tertiary);line-height:1.4}
+  .sv-row .leg b{color:var(--text-secondary);font-weight:600}
+  .sv-row .outside{font-size:10.5px;color:var(--text-tertiary);font-style:italic;margin-top:2px}
+  .sv-row .vnote{font-size:10.5px;color:var(--text-secondary);line-height:1.45;margin-top:3px}
+  .sv-meta{color:var(--text-tertiary)}
+  .sv-row .leg.named{margin-top:2px}
+
+  /* ---------- detail ---------- */
+  #detail{position:absolute;right:14px;top:60px;width:330px;max-height:calc(100% - 150px);
+    overflow-y:auto;padding:0;display:none;z-index:30}
+  #detail.open{display:block}
+  .d-head{padding:14px 16px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;
+    background:rgba(20,26,31,.97);backdrop-filter:blur(8px);border-radius:10px 10px 0 0}
+  .d-head .row{display:flex;align-items:flex-start;gap:9px}
+  .d-tag{font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;
+    padding:2.5px 7px;border-radius:20px;display:inline-block}
+  .d-tag.active{background:var(--critical);color:#180404}
+  .d-tag.res{background:var(--surface-3);color:var(--text-secondary)}
+  .d-head h3{margin:7px 0 2px;font-size:15px;line-height:1.3}
+  .d-head .where{font-size:12.5px;color:var(--text-secondary)}
+  .d-close{margin-left:auto;background:0;border:0;color:var(--text-tertiary);cursor:pointer;
+    font-size:17px;line-height:1;padding:0 2px}
+  .d-close:hover{color:#fff}
+  .d-body{padding:13px 16px 16px}
+  .d-stats{display:flex;gap:18px;margin-bottom:12px}
+  .d-stat .n{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .d-stat .k{font-size:10.5px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.06em}
+  .d-note{font-size:12.5px;color:var(--text-secondary);line-height:1.55}
+  .d-cfr{display:flex;align-items:baseline;gap:8px;margin:-4px 0 11px;font-size:12px;
+    color:var(--text-tertiary)}
+  .d-cfr b{font-size:14px;color:var(--text-primary);font-variant-numeric:tabular-nums}
+  .d-kv{margin-bottom:9px;font-size:12.5px}
+  .d-kv span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.06em;
+    color:var(--text-tertiary);margin-bottom:1px}
+  .d-kv div{color:var(--text-secondary)}
+  .d-src{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);
+    font-size:11px;color:var(--text-tertiary)}
+
+  /* ---------- table ---------- */
+  #tableview{position:absolute;inset:0;background:var(--surface-0);z-index:50;display:none;
+    overflow:auto;padding:20px 24px 40px}
+  #tableview.open{display:block}
+  #tableview h2{margin:0 0 4px;font-size:17px}
+  #tableview .sub{color:var(--text-secondary);font-size:12.5px;margin:0 0 16px}
+  table{border-collapse:collapse;width:100%;font-size:12.5px}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{position:sticky;top:-20px;background:var(--surface-1);font-size:10.5px;text-transform:uppercase;
+    letter-spacing:.06em;color:var(--text-tertiary);font-weight:600;z-index:2}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr:hover td{background:var(--surface-1)}
+  .t-note{color:var(--text-secondary);max-width:460px;font-size:12px}
+  .t-row{cursor:pointer}
+  .t-row:hover td{background:var(--surface-2)}
+  .t-row:focus-visible{outline:2px solid var(--series-aqua);outline-offset:-2px}
+  #tclose{position:fixed;right:24px;top:18px;z-index:60}
+
+  .sight{fill:var(--series-aqua);fill-opacity:.8;stroke:var(--surface-0);stroke-width:.6px;
+    vector-effect:non-scaling-stroke;cursor:pointer}
+  .sight:hover{fill-opacity:1;stroke:#fff;stroke-width:1.2px}
+  .chk .sw{width:9px;height:9px;border-radius:50%;flex:0 0 9px;background:var(--series-aqua);opacity:.85}
+
+  #papersview{position:absolute;inset:0;background:var(--surface-0);z-index:50;display:none;
+    overflow:auto;padding:20px 24px 40px}
+  #papersview.open{display:block}
+  #papersview h2{margin:0 0 4px;font-size:17px}
+  #papersview .sub{color:var(--text-secondary);font-size:12.5px;margin:0 0 16px;max-width:640px}
+  #pclose{position:fixed;right:24px;top:18px;z-index:60}
+  #paperlist{max-width:760px}
+  .paper{display:block;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+  .paper:hover{background:var(--surface-1)}
+  .paper .pt{font-size:13.5px;font-weight:500;line-height:1.4;color:var(--text-primary)}
+  .paper .pm{font-size:11.5px;color:var(--text-secondary);margin-top:3px}
+  .paper .pg{display:inline-block;font-size:9.5px;text-transform:uppercase;letter-spacing:.05em;
+    padding:1.5px 6px;border-radius:20px;background:var(--surface-3);color:var(--text-secondary);
+    margin-right:7px;vertical-align:1px}
+  .paper .pl{color:var(--series-blue);font-size:11.5px}
+
+  /* Narrow screens: the page is a map, so the map comes first and stays pinned while the
+     filter rail scrolls underneath it. Stacking the rail on top instead buried the map
+     2,600px down the page — you scrolled through every filter before seeing anything. */
+  @media (max-width:860px){
+    body{overflow:auto}
+    #app{flex-direction:column;height:auto;min-height:100%}
+    #main{order:1;height:60vh;min-height:340px;flex:none;position:sticky;top:0;z-index:5}
+    #rail{order:2;width:100%;flex:none;border-right:0;border-top:1px solid var(--line);
+      max-height:none;overflow:visible}
+    #detail{position:fixed;left:12px;right:12px;top:auto;bottom:12px;width:auto;
+      max-height:50vh;z-index:60}
+    #legend{max-width:160px;font-size:10px;padding:8px 9px}
+    /* the key covered a third of a phone-sized map, so it folds away behind a button */
+    #lg-toggle{display:block}
+    #legend.collapsed{max-width:none;width:auto}
+    #timeline{width:calc(100% - 24px)}
+    /* the header is a single nowrap row on desktop; let the event count drop to its own line */
+    .tl-top{flex-wrap:wrap;gap:7px}
+    .tl-cnt{margin-left:0;flex-basis:100%;order:9}
+    .stats{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:460px){
+    #main{height:56vh;min-height:300px}
+    #legend{max-width:134px;font-size:9px}
+    .tl-presets{gap:3px}
+  }
+</style>
+</head>
+<body data-palette="#338ced,#e76624,#00a888">
+<div id="app">
+
+  <aside id="rail">
+    <div class="rail-head">
+      <h1>Bat-Borne Disease Map</h1>
+      <p>Spillover, reservoirs and forest loss across Asia and Africa</p>
+      <div class="asof"><span class="dot"></span><span id="asof-txt">Loading…</span></div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+    <p class="hint" id="stats-note" style="display:none" role="status" aria-live="polite"></p>
+
+    <div class="sec">
+      <h2>Pathogen</h2>
+      <div id="path-filters"></div>
+      <p class="hint">Shape shows the pathogen group; fill shows how many died. Hollow markers are
+        detections in bats with no human cases.</p>
+    </div>
+
+    <div class="sec">
+      <h2>Event type</h2>
+      <label class="chk"><input type="checkbox" id="f-human" checked><span>Human outbreaks</span><span class="cnt" id="c-human"></span></label>
+      <label class="chk"><input type="checkbox" id="f-res" checked><span>Detections &amp; context</span><span class="cnt" id="c-res"></span></label>
+      <details class="cav">
+        <summary>How complete is this?</summary>
+        <p class="hint">The detections were swept against the published literature on 16 December 2026,
+          which added ten records &mdash; among them the earliest filovirus ever found in a bat and
+          the isolate that first identified the Nipah reservoir &mdash; and reported Marburg, Bombali
+          and Nipah complete. <b>It was wrong.</b> A second sweep the next day turned up three more
+          Nipah detections, two in Indonesia and one in Timor-Leste, the oldest of them in print since
+          2013, taking that virus from six countries to nine. What found them was coming at it from
+          the other end: listing the countries this map shades as reservoir range and asking of each
+          whether anyone had ever looked &mdash; which is what <b>Who has looked</b> now does in the
+          open. So nothing here is described as complete any more. The lyssaviruses were swept on the
+          first night and gained seven
+          more, taking Lagos bat virus from one country to six. Bat coronaviruses cannot be swept the
+          same way &mdash; the published detections run to hundreds of papers &mdash; so that layer is
+          a set of landmarks chosen for what each one shows, and an unmarked country there means nobody
+          has published a detection, not that the virus is absent. One gap worth naming: Duvenhage
+          virus has killed three of the people on this map and has no bat detection that a literature
+          search turns up.</p>
+        <p class="hint">The <b>other bat-borne viruses</b> group had no bat detection at all
+          until 17 December 2026, and has never had a completeness check of its own. It now holds
+          five African henipavirus records, and they are worth reading together. Only one is virus:
+          three novel sequences in three of 215 bat droppings collected under a roost in central
+          Kumasi in 2008, never grown in any cell line and never fully sequenced. The rest are
+          antibody &mdash; in bats in Cameroon and on Annob&oacute;n island, and in Ghanaian pigs
+          &mdash; which is exposure to something in the genus and not a detection of it. No African
+          henipavirus has ever been isolated, and no human henipavirus encephalitis case has ever
+          been documented anywhere in Africa. But seven of 487 people tested across southern
+          Cameroon carried antibody that neutralises live Nipah virus, every one of them someone who
+          reported handling bats, and the environmental factor that came out strongest there was
+          living in an area being deforested &mdash; the one place on this map where that link is a
+          measured number rather than a premise. Five records is a start, not a sweep.</p>
+        <p class="hint">Human outbreak counts are the most complete layer here but are still not
+          complete. The Bangladesh Nipah markers carry the 211 cases the source review could place
+          and date, which is 61% of the 348 Bangladesh surveillance has reported since 2001; the
+          missing cases are mostly from 2015&ndash;2022, where outbreak-level detail was never
+          published. Rabies deaths are under-reported by roughly an order of magnitude.</p>
+        <p class="hint">The bat layers are weaker evidence than the outbreak layers, and they say
+          so when you open them. Each species range is the IUCN Red List's own country list for that
+          species, with its assessment year on the panel; it is country shading, so it cannot show
+          where inside a country the bats are. Each migration path names the study behind it and how
+          many animals that study actually followed &mdash; for two of the four, nobody has tracked the
+          long legs at all, and the arrows are the direction of a movement inferred from colony counts.</p>
+      </details>
+    </div>
+
+    <div class="sec">
+      <h2>Spillover route</h2>
+      <div id="rt-filters"></div>
+      <p class="hint">How people came into contact with the reservoir, grouped from each event's own
+        description. Human outbreaks only — reservoir detections have no route and are controlled
+        above. A newly arrived outbreak whose route has not been classified yet stays on the map
+        whatever is ticked here.</p>
+      <details class="cav">
+        <summary>Why is &ldquo;unknown&rdquo; the biggest group?</summary>
+        <p class="hint">Because for most African filovirus outbreaks the index exposure was never
+          established, and each event here carries only what a source states. Hunting and butchering
+          appears where CDC&rsquo;s outbreak history names hunters or a butchered carcass;
+          presumption is labelled as presumption everywhere else. &ldquo;Resurgence from a
+          survivor&rdquo; covers the three 2021 outbreaks CDC traces to virus persisting in someone
+          who survived an earlier epidemic rather than to a new spillover.</p>
+      </details>
+    </div>
+
+    <div class="sec">
+      <h2>Spillover season</h2>
+      <div id="season-sum"></div>
+      <p class="hint">Computed from this map&rsquo;s own dated human outbreaks, not from anyone&rsquo;s
+        forecast. Open any human outbreak to see the month pattern for that virus in that country.</p>
+      <details class="cav">
+        <summary>How the window is worked out, and what it cannot tell you</summary>
+        <p class="hint">For every virus-and-country pair with at least eight dated outbreaks, the
+          months of onset are treated as directions on a circle and tested with a Rayleigh test for a
+          single preferred month. Where that test clears p &lt; 0.01 the window shown is the shortest
+          run of consecutive months holding at least 80% of that pair&rsquo;s outbreaks. Everything is
+          recomputed each time the data changes, so the window can never drift from the events behind
+          it, and a pair that is tested and comes out flat says so rather than going quiet.</p>
+        <p class="hint">Two kinds of record are deliberately excluded. A record dated only to a year
+          carries no real month, so the seven of those are left out rather than counted as January.
+          And one epidemic split across provinces is one spillover, not eight: counting the 2026
+          DR Congo provinces separately put nine Ebola onsets in May and made that country look
+          seasonal at p = 0.0007, where collapsing them to a single observation gives p = 0.10.
+          That near-miss is the reason this section exists in this form.</p>
+        <p class="hint">What it cannot tell you: anything about a country with too few dated
+          outbreaks, anything about where inside a country the risk sits, and anything about a year
+          with no outbreak at all &mdash; the test describes the months outbreaks started in, not how
+          likely one is. A window is also not a mechanism. Bangladesh&rsquo;s is the one case where
+          the mechanism is established in the literature: the date palm sap harvest runs through
+          those months, and the fruit bats drink from the collecting pots.</p>
+        <p class="hint">Marburg is where this record and the published science point different ways,
+          and both can be right. Amman and colleagues found 54 of 65 Marburg spillovers fell inside
+          the twice-yearly pulses of infection in juvenile bats &mdash; but that is a finding about
+          bat infection, measured in bats, and the pulses are not at the same time everywhere.
+          The seventeen dated human outbreaks on this map show no month pattern of their own.</p>
+      </details>
+    </div>
+
+    <div class="sec">
+      <h2>Who has looked</h2>
+      <p class="hint" id="surv-head"></p>
+      <div id="surv-sum"></div>
+      <details class="cav">
+        <summary>Why a blank space on this map is not an empty space</summary>
+        <p class="hint">Every other layer here records something that was found. This one records
+          whether anyone went looking. The two are easy to confuse and the confusion runs one way:
+          a country with no detection reads as a country with no virus, when most of them are
+          countries nobody has sampled.</p>
+        <p class="hint">The countries counted for each virus are the ones this map shades as the
+          range of its reservoir species, so the count inherits that layer&rsquo;s own gaps &mdash;
+          most of all for Nipah, where the map has no range layer for Lyle&rsquo;s or the island
+          flying fox. That is why Cambodia and Thailand hold Nipah detections from outside the
+          range counted here, and they are named where that happens rather than dropped.</p>
+        <p class="hint"><b>&ldquo;No published survey found&rdquo; means none was found by a
+          literature sweep on 17 December 2026 &mdash; not that none exists.</b> Only the
+          detections come from this map&rsquo;s own records; every other cell is a paper read by
+          hand. So this layer is a floor on how much looking has been done and never a ceiling,
+          and a cell can only ever move in the direction of more.</p>
+      </details>
+    </div>
+
+    <div class="sec">
+      <h2>Watchlist</h2>
+      <div id="watch-sum"></div>
+      <p class="hint" id="watch-note"></p>
+      <details class="cav">
+        <summary>What this list is, and the three things it is not</summary>
+        <p class="hint">Every country here has a published detection of that virus in its bats and
+          no human case of it on record. That is the whole criterion. It is the difference between
+          &ldquo;the virus is where the outbreaks are&rdquo; and &ldquo;the virus is in more places
+          than the outbreaks are&rdquo;, which is the reason this map has a reservoir layer at all.</p>
+        <p class="hint">It covers Nipah, Marburg and Ebola/Bombali only. Those are the three groups
+          where both layers have been checked for completeness &mdash; human records against CDC&rsquo;s
+          outbreak histories, bat detections swept against the published literature. The lyssaviruses
+          and the bat coronaviruses are deliberately left out. Their detections could not support the
+          claim either way, and worse, &ldquo;no human case on this map&rdquo; would be read as
+          &ldquo;no human case&rdquo;, which for rabies and for coronaviruses is wildly untrue: this
+          map carries only the handful of human cases traced to a bat virus of those groups.</p>
+        <p class="hint">The order is mean annual primary-forest loss over the last five years, next
+          to how that compares with the 2001&ndash;2010 rate. <b>That is a sort key, not a risk
+          score.</b> Nothing here combines the columns into a number, because the evidence does not
+          support one: forest loss is country-level and mixes clearing, fire and logging, and nobody
+          has shown a dose-response between hectares lost and spillover.</p>
+        <p class="hint">The distance in each row is a straight line between two plotted points, not
+          a route. A few outbreaks are plotted where the case was found rather than where the person
+          was exposed &mdash; the 1975 Marburg case nearest to Zambia was exposed in Zimbabwe and
+          diagnosed in Johannesburg &mdash; and the row says so where that is what it is measuring.</p>
+        <p class="hint">Three things this list is not. It is not a prediction &mdash; it says where a
+          virus and people overlap without a recorded case, not that a case is coming. It is not
+          evidence of absence, since a country with no detection may simply never have been sampled
+          &mdash; and now that <b>Who has looked</b> counts them, that is no longer a hand-wave:
+          of the 46 countries this map shades as Egyptian fruit bat range, 37 have no published
+          Marburg survey of their bats at all, six of them countries that have had human Marburg
+          cases. And a virus never recorded in a person anywhere is marked as such, because that is
+          a different kind of entry from a country that has so far been missed by a virus known to
+          infect people.</p>
+      </details>
+    </div>
+
+    <div class="sec">
+      <h2>Reservoir range</h2>
+      <div id="sp-filters"></div>
+      <p class="hint" id="sp-note">Ranges are shown one at a time — seven overlapping ranges cover most
+        of both continents and read as noise.</p>
+    </div>
+
+    <div class="sec">
+      <h2>Migration &amp; movement</h2>
+      <div id="mig-filters"></div>
+    </div>
+
+    <div class="sec">
+      <h2>Recent sightings</h2>
+      <label class="chk" style="font-weight:600"><input type="checkbox" id="f-sight-all"><span>Show recent sightings</span></label>
+      <div id="sight-filters"></div>
+      <p class="hint" id="sight-note"></p>
+    </div>
+
+    <div class="sec">
+      <h2>Forest loss</h2>
+      <label class="chk"><input type="checkbox" id="f-forest"><span>Primary forest loss</span></label>
+      <p class="hint" id="forest-note"></p>
+    </div>
+
+    <div class="sec">
+      <h2>View</h2>
+      <div class="btnrow">
+        <button class="btn" id="btn-papers">Recent research</button>
+        <button class="btn" id="btn-table">Data table</button>
+        <button class="btn" id="btn-labels">Labels</button>
+        <button class="btn" id="btn-reset">Reset view</button>
+        <button class="btn" id="btn-csv">Export CSV</button>
+        <button class="btn" id="btn-geo">Export GeoJSON</button>
+      </div>
+      <p class="hint" id="exp-note">Export writes out the events currently in view — every pathogen,
+        event-type, route and timeline filter applies to what you get.</p>
+    </div>
+
+    <div class="sec" style="border-bottom:0">
+      <h2>Sources</h2>
+      <p class="hint" id="src-note"></p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <svg id="map" role="img" aria-label="Map of bat-borne disease outbreaks, reservoir ranges, bat migration routes and primary forest loss across Asia and Africa. The markers cannot be reached by keyboard; the Data table button in the sidebar lists the same events, filtered the same way, as text."></svg>
+    <p class="sr-only" id="map-alt">The map is drawn graphically. Every event it shows is also in the data table, reachable from the Data table button in the View section of the sidebar.</p>
+
+    <div id="legend" class="float">
+      <button id="lg-toggle" aria-expanded="true" aria-controls="lg-body">Key</button>
+      <div id="lg-body">
+      <h3>Deaths reported</h3>
+      <div class="lg-ramp">
+        <span style="background:var(--sev-1)"></span>
+        <span style="background:var(--sev-2)"></span>
+        <span style="background:var(--sev-3)"></span>
+        <span style="background:var(--sev-4)"></span>
+        <span style="background:var(--sev-5)"></span>
+      </div>
+      <div class="lg-scale"><span>0</span><span>10</span><span>100</span><span>1k</span><span>10k+</span></div>
+      <div class="lg-row" style="margin-top:9px">
+        <svg width="16" height="16" viewBox="-8 -8 16 16"><circle r="5.5" fill="none" stroke="var(--critical)" stroke-width="2"/></svg>
+        <span>Active outbreak</span>
+      </div>
+      <div class="lg-row">
+        <svg width="16" height="16" viewBox="-8 -8 16 16"><circle r="5" fill="none" stroke="var(--sev-2)" stroke-width="2"/></svg>
+        <span>Found in bats only</span>
+      </div>
+      <div class="lg-row">
+        <svg width="16" height="16" viewBox="0 0 16 16"><line x1="0" y1="12" x2="10" y2="5.3" stroke="var(--series-orange)" stroke-width="2" stroke-linecap="round"/><path d="M15,3 L8.6,7.4 L10.4,4.6 L9.4,1.6 Z" fill="var(--series-orange)"/></svg>
+        <span>Migration, with direction</span>
+      </div>
+      <h3 style="margin-top:11px">Where the bats are</h3>
+      <div class="lg-row">
+        <svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="10" fill="var(--series-aqua)" fill-opacity=".2" stroke="var(--series-aqua)" stroke-width="1.5"/></svg>
+        <span>Reservoir range</span>
+      </div>
+      <div class="lg-row" id="lg-sight" style="display:none">
+        <svg width="16" height="16" viewBox="-8 -8 16 16"><circle r="3" fill="var(--series-aqua)" fill-opacity=".85" stroke="var(--surface-0)" stroke-width="1"/></svg>
+        <span>Recent sighting</span>
+      </div>
+      <div id="lg-forest" style="display:none">
+        <h3 style="margin-top:11px">Primary forest lost, in view</h3>
+        <div class="lg-ramp">
+          <span style="background:var(--fl-1)"></span>
+          <span style="background:var(--fl-2)"></span>
+          <span style="background:var(--fl-3)"></span>
+          <span style="background:var(--fl-4)"></span>
+          <span style="background:var(--fl-5)"></span>
+        </div>
+        <div class="lg-scale"><span>1k</span><span>10k</span><span>50k</span><span>250k</span><span>1M+ ha</span></div>
+      </div>
+      </div>
+    </div>
+
+    <div id="zoombox" class="float">
+      <button id="zin" title="Zoom in">+</button>
+      <button id="zout" title="Zoom out">−</button>
+    </div>
+
+    <div id="timeline" class="float">
+      <div class="tl-top">
+        <button id="play" title="Play the timeline" aria-label="Play the timeline">&#9654;</button>
+        <button id="speed" title="Playback speed">1&times;</button>
+        <span class="tl-yr" id="tl-yr"></span>
+        <div class="tl-presets" id="presets"></div>
+        <span class="tl-cnt" id="tl-cnt" role="status" aria-live="polite" aria-atomic="true"></span>
+      </div>
+      <div class="tl-track" id="track">
+        <div class="tl-spark" id="spark"></div>
+        <div class="tl-rail"></div>
+        <div class="tl-band" id="band">
+          <div class="tl-h tl-h-a" id="h-from" tabindex="0" role="slider" aria-label="First year shown"></div>
+          <div class="tl-h tl-h-b" id="h-to" tabindex="0" role="slider" aria-label="Last year shown"></div>
+        </div>
+      </div>
+      <div class="tl-ends"><span id="tl-min"></span><span id="tl-max"></span></div>
+    </div>
+
+    <div id="detail" class="float"></div>
+    <div id="tip"></div>
+
+    <div id="tableview" role="dialog" aria-modal="true" aria-labelledby="tbl-h" tabindex="-1">
+      <button class="btn" id="tclose">Close table</button>
+      <h2 id="tbl-h">All events</h2>
+      <p class="sub" id="tsub"></p>
+      <table id="tbl"></table>
+    </div>
+
+    <div id="papersview" role="dialog" aria-modal="true" aria-labelledby="pap-h" tabindex="-1">
+      <button class="btn" id="pclose">Close</button>
+      <h2 id="pap-h">Recent research</h2>
+      <p class="sub" id="psub"></p>
+      <div id="paperlist"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var SEV = ['#b6d5f8','#84b9f3','#519ced','#2370cd','#1757ac'];
+var GROUPS = [
+  {id:'niv', label:'Nipah &amp; henipaviruses', sym:'circle'},
+  {id:'mbg', label:'Marburg virus',            sym:'triangle'},
+  {id:'ebo', label:'Ebola &amp; Bombali',      sym:'square'},
+  {id:'cov', label:'Bat coronaviruses',        sym:'diamond'},
+  {id:'lys', label:'Bat lyssaviruses',         sym:'star'},
+  {id:'oth', label:'Other bat-borne viruses',  sym:'wye'}
+];
+var SYM = {
+  circle:   d3.symbol().type(d3.symbolCircle),
+  triangle: d3.symbol().type(d3.symbolTriangle),
+  square:   d3.symbol().type(d3.symbolSquare),
+  diamond:  d3.symbol().type(d3.symbolDiamond),
+  star:     d3.symbol().type(d3.symbolStar),
+  wye:      d3.symbol().type(d3.symbolWye)
+};
+function symPath(sym, size){ return SYM[sym].size(size)(); }
+
+var state = {
+  groups:new Set(GROUPS.map(function(g){return g.id;})),
+  human:true, res:true, routes:null,
+  species:null, mig:new Set(), sight:new Set(), forest:false,
+  from:1956, to:2026, speed:1, labels:false, sel:null, playing:false, timer:null
+};
+
+var DATA=null, GEO=null, byName=new Map();
+var svg=d3.select('#map'), gRoot, gCountry, gGrat, gForest, gRange, gMig, gMigArr, gSight, gEvt, gLbl;
+var projection, path, zoom, W=0, H=0, curK=1;
+
+var YMIN=1956, YMAX=2026;  /* YMAX may grow when live data arrives */
+
+/* ---------- helpers ---------- */
+function yearOf(e){ return e.start ? +e.start.slice(0,4) : YMIN; }
+function endYearOf(e){ return e.end ? +e.end.slice(0,4) : (e.active ? YMAX : yearOf(e)); }
+function fmt(n){ return n==null ? '—' : d3.format(',')(n); }
+function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+                       .replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function sevColor(d){
+  if(d==null) return SEV[1];
+  if(d<=0) return SEV[0];
+  if(d<10) return SEV[1];
+  if(d<100) return SEV[2];
+  if(d<1000) return SEV[3];
+  return SEV[4];
+}
+/* Marker area encodes cases, on a square-root scale so area stays proportional to the count.
+   The ceiling is 15,000 — the largest event on the map is Sierra Leone 2014-16 at 14,124, so
+   nothing saturates. It used to be 3,000, which rendered seven events spanning 3,470 to 14,124
+   at exactly the same size; splitting the West Africa epidemic by country made that obvious.
+   The floor keeps the smallest marker at about 8px across, the minimum that stays hittable. */
+function markSize(e){
+  var c = e.cases==null ? 12 : e.cases;
+  return 52 + 290 * Math.min(1, Math.sqrt(c)/Math.sqrt(15000));
+}
+function dateLabel(e){
+  function f(s){
+    if(!s) return '';
+    var p=s.split('-');
+    var mn=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    return p[1] ? mn[+p[1]-1]+' '+p[0] : p[0];
+  }
+  if(e.active) return f(e.start)+' — ongoing';
+  if(!e.end || e.end===e.start) return f(e.start);
+  return f(e.start)+' — '+f(e.end);
+}
+function groupLabel(id){
+  var g = GROUPS.filter(function(x){return x.id===id;})[0];
+  return g ? g.label.replace(/&amp;/g,'&') : id;
+}
+
+function visible(e){
+  if(!state.groups.has(e.g)) return false;
+  var isRes = (e.type==='reservoir' || e.type==='context');
+  if(isRes && !state.res) return false;
+  if(!isRes && !state.human) return false;
+  /* Route filter applies to human outbreaks only; detections carry no route.
+     Fails OPEN on an unclassified event: a live db row written by the refresh task may
+     arrive before its route string is added to ROUTE_CLASS, and hiding a real outbreak
+     because we cannot categorise it is far worse than showing it under every filter. */
+  if(!isRes && e.rt && state.routes && !state.routes.has(e.rt)) return false;
+  /* shown when the event's own span overlaps the window, so a long outbreak like
+     West Africa 2013-16 stays on the map through every one of its years */
+  if(endYearOf(e) < state.from || yearOf(e) > state.to) return false;
+  return true;
+}
+
+/* ---------- build ---------- */
+function bboxRing(w,s_,e,n){
+  var ring=[], i;
+  for(i=0;i<=40;i++) ring.push([w+(e-w)*i/40, s_]);
+  for(i=0;i<=40;i++) ring.push([e, s_+(n-s_)*i/40]);
+  for(i=40;i>=0;i--) ring.push([w+(e-w)*i/40, n]);
+  for(i=40;i>=0;i--) ring.push([w, s_+(n-s_)*i/40]);
+  return {type:'Polygon', coordinates:[ring]};
+}
+
+function setupSvg(){
+  svg.selectAll('*').remove();
+  var defs = svg.append('defs');
+  var hatch = defs.append('pattern').attr('id','hatch')
+    .attr('width',7).attr('height',7).attr('patternUnits','userSpaceOnUse')
+    .attr('patternTransform','rotate(45)');
+  hatch.append('line').attr('x1',0).attr('y1',0).attr('x2',0).attr('y2',7)
+    .attr('stroke','#00a888').attr('stroke-width',1.6).attr('opacity',.5);
+
+  gRoot = svg.append('g');
+  gGrat    = gRoot.append('g');
+  gCountry = gRoot.append('g');
+  gForest  = gRoot.append('g');
+  gRange   = gRoot.append('g');
+  gMig     = gRoot.append('g');
+  gMigArr  = gRoot.append('g');
+  gSight   = gRoot.append('g');
+  gEvt     = gRoot.append('g');
+  gLbl     = gRoot.append('g');
+}
+
+function resize(){
+  var r = document.getElementById('main').getBoundingClientRect();
+  W = Math.max(320, r.width); H = Math.max(320, r.height);
+  svg.attr('width',W).attr('height',H).attr('viewBox','0 0 '+W+' '+H);
+  projection = d3.geoNaturalEarth1();
+  projection.fitExtent([[12,12],[W-12,H-12]], bboxRing(-19,-36,148,54));
+  path = d3.geoPath(projection);
+  drawStatic();
+  drawLayers();
+  drawEvents();
+}
+
+function drawStatic(){
+  gGrat.selectAll('path').remove();
+  gGrat.append('path').attr('class','graticule')
+    .attr('d', path(d3.geoGraticule().step([15,15])()));
+
+  var c = gCountry.selectAll('path.country').data(GEO.features, function(d){return d.id;});
+  c.enter().append('path').attr('class','country')
+    .merge(c).attr('d', path);
+  c.exit().remove();
+}
+
+/* Hectare breakpoints for the forest ramp. Absolute, not relative to the current window,
+   so the legend can state what each colour means in hectares and have it stay true. */
+var FL_BREAKS = [1000, 10000, 50000, 250000, 1000000];
+
+function forestLoss(name){
+  var a = DATA.forest && DATA.forest.series && DATA.forest.series[name];
+  if(!a) return 0;
+  var y0 = DATA.forest.from, sum = 0;
+  for(var i=0;i<a.length;i++){
+    var y = y0 + i;
+    if(y >= state.from && y <= state.to) sum += a[i];
+  }
+  return sum;
+}
+function forestStep(v){
+  for(var i=FL_BREAKS.length-1;i>=0;i--) if(v >= FL_BREAKS[i]) return i;
+  return -1;
+}
+function showForestTip(ev, name){
+  var v = forestLoss(name);
+  var ann = DATA.forest.countries && DATA.forest.countries[name];
+  var lo = Math.max(DATA.forest.from, state.from), hi = Math.min(DATA.forest.to, state.to);
+  tip.innerHTML =
+    '<div class="t-p">' + name + '</div>' +
+    '<div class="t-l">' + d3.format(',')(Math.round(v)) + ' ha of primary forest lost</div>' +
+    '<div class="t-n">' + (lo === hi ? lo : lo + '\u2013' + hi) + '</div>' +
+    (ann && ann.label ? '<div class="t-n" style="margin-top:5px;max-width:260px;white-space:normal">' + ann.label + '</div>' : '');
+  tip.style.opacity = 1; moveTip(ev);
+}
+function drawForestNote(){
+  var el = document.getElementById('forest-note');
+  if(!el) return;
+  if(!state.forest){ el.textContent = DATA.forest.note; return; }
+  var lo = Math.max(DATA.forest.from, state.from), hi = Math.min(DATA.forest.to, state.to);
+  if(lo > hi){
+    el.textContent = 'The timeline is outside ' + DATA.forest.from + '\u2013' + DATA.forest.to +
+      ', the years this data covers, so nothing is shaded. ' + DATA.forest.note;
+    return;
+  }
+  /* Count only the countries actually shaded, i.e. at or above the first breakpoint —
+     counting every country with any loss at all reported a number the map did not show. */
+  var tot = 0, n = 0;
+  Object.keys(DATA.forest.series).forEach(function(k){
+    var v = forestLoss(k);
+    if(forestStep(v) >= 0){ tot += v; n++; }
+  });
+  el.textContent = d3.format(',')(Math.round(tot)) + ' ha lost across ' + n +
+    ' countries, ' + lo + '\u2013' + hi + '. ' + DATA.forest.note;
+}
+
+function drawLayers(){
+  /* Forest loss: hectares of primary forest lost during the years the timeline is showing.
+     The breakpoints are fixed hectares rather than quantiles, so a colour means the same
+     amount however the scrubber moves — scrub and you watch loss accumulate against the
+     outbreaks, which is the whole point of putting these two layers on one map. */
+  var fc = state.forest ? GEO.features.filter(function(f){
+      return forestStep(forestLoss(f.properties.name)) >= 0;
+    }) : [];
+  var fs = gForest.selectAll('path').data(fc, function(d){return d.id;});
+  fs.exit().remove();
+  fs.enter().append('path').attr('class','forest')
+    .on('mouseenter', function(ev,f){ showForestTip(ev, f.properties.name); })
+    .on('mousemove', function(ev){ moveTip(ev); })
+    .on('mouseleave', hideTip)
+    .merge(fs)
+      .attr('d', path)
+      .attr('fill', function(f){
+        return 'var(--fl-' + (forestStep(forestLoss(f.properties.name)) + 1) + ')';
+      })
+      .attr('fill-opacity', .5);
+  document.getElementById('lg-forest').style.display = state.forest ? 'block' : 'none';
+  drawForestNote();
+
+  /* reservoir range (one species) */
+  var sp = state.species ? DATA.species.filter(function(s){return s.id===state.species;})[0] : null;
+  var rc = sp ? GEO.features.filter(function(f){ return sp.countries.indexOf(f.properties.name)>=0; }) : [];
+  var rs = gRange.selectAll('path.range-fill').data(rc, function(d){return d.id;});
+  rs.exit().remove();
+  rs.enter().append('path').attr('class','range-fill').merge(rs).attr('d', path);
+
+  var rh = gRange.selectAll('path.range-hatch').data(rc, function(d){return d.id;});
+  rh.exit().remove();
+  rh.enter().append('path').attr('class','range-hatch').merge(rh).attr('d', path);
+
+  /* migration */
+  var paths=[];
+  DATA.migration.forEach(function(m){
+    if(!state.mig.has(m.id)) return;
+    m.paths.forEach(function(p,i){
+      paths.push({id:m.id+'-'+i, coords:p, flow:m.flow||'in'});
+    });
+  });
+  var line = d3.line().curve(d3.curveCatmullRom.alpha(.5));
+  var ms = gMig.selectAll('path.mig').data(paths, function(d){return d.id;});
+  ms.exit().remove();
+  ms.enter().append('path').merge(ms)
+    .attr('class', function(d){ return 'mig' + (d.flow==='in' ? ' flow-in' : ''); })
+    .attr('d', function(d){
+      var pts = d.coords.map(function(c){ return projection(c); }).filter(Boolean);
+      return pts.length>1 ? line(pts) : null;
+    });
+
+  drawMigArrows();
+  drawSightings();
+}
+
+var SIGHT_R = 2.8;
+function drawSightings(){
+  /* Sightings obey the timeline like every other dated layer. Without this a
+     2026 dot stays on screen while the scrubber sits in the 1960s. */
+  var pts = (state.sight.size && DATA.sightings)
+    ? DATA.sightings.filter(function(s){
+        if(!state.sight.has(s.sp)) return false;
+        var y = +String(s.date).slice(0,4);
+        return !(y < state.from || y > state.to);
+      })
+    : [];
+  document.getElementById('lg-sight').style.display = pts.length ? 'flex' : 'none';
+
+  var sel = gSight.selectAll('circle.sight').data(pts, function(d){
+    return d.sp + d.lat + d.lon + d.date;
+  });
+  sel.exit().remove();
+  sel.enter().append('circle').attr('class','sight').attr('r', SIGHT_R)
+    .on('mouseenter', function(ev,d){ showSightTip(ev,d); })
+    .on('mousemove', function(ev){ moveTip(ev); })
+    .on('mouseleave', hideTip)
+    .merge(sel)
+    .attr('r', SIGHT_R / Math.pow(Math.max(1,curK), 0.55))
+    .attr('cx', function(d){ var p = projection([d.lon,d.lat]); return p ? p[0] : -9999; })
+    .attr('cy', function(d){ var p = projection([d.lon,d.lat]); return p ? p[1] : -9999; });
+}
+
+function showSightTip(ev,d){
+  var sp = DATA.species.filter(function(s){ return s.id===d.sp; })[0];
+  tip.innerHTML =
+    '<div class="t-p" style="font-style:italic">'+(sp?sp.name:d.sp)+'</div>'+
+    '<div class="t-l">'+(sp?sp.common:'')+'</div>'+
+    '<div class="t-n">Sighting · '+d.date+' · '+d.cc+'</div>';
+  tip.style.opacity=1; moveTip(ev);
+}
+
+/* Direction markers along each route. Drawn as real paths rather than SVG
+   markers so they can be counter-scaled against the zoom, like the event marks.
+   flow 'in'   — one-way: chevrons point along the line, plus a head at the end.
+   flow 'both' — two-way: heads at both ends, pointing outward, and no chevrons
+                 in between, because these are back-and-forth movements. */
+function drawMigArrows(){
+  var arrows = [];
+  gMig.selectAll('path.mig').each(function(d){
+    var L = 0;
+    try { L = this.getTotalLength(); } catch(e){ return; }
+    if(!L || !isFinite(L)) return;
+
+    var self = this;
+    function pt(t){ try { return self.getPointAtLength(t); } catch(e){ return null; } }
+    function mk(t, flip, key){
+      var a = pt(Math.max(0, t-3)), b = pt(Math.min(L, t+3)), p = pt(t);
+      if(!a || !b || !p) return;
+      var ang = Math.atan2(b.y-a.y, b.x-a.x) * 180/Math.PI;
+      arrows.push({id:d.id+'-'+key, x:p.x, y:p.y, a: ang + (flip?180:0), head:true});
+    }
+
+    if(d.flow === 'both'){
+      mk(L - 1, false, 'end');
+      mk(1, true, 'start');
+    } else {
+      var n = Math.max(2, Math.min(12, Math.round(L * Math.max(1,curK) / 58)));
+      for(var i=1; i<=n; i++) mk(L*i/n - (i===n?1:0), false, 'c'+i);
+    }
+  });
+
+  var sel = gMigArr.selectAll('path.chev').data(arrows, function(d){return d.id;});
+  sel.exit().remove();
+  sel.enter().append('path').attr('class','chev')
+    .attr('d','M-4.6,-3.9 L3.6,0 L-4.6,3.9 L-2.6,0 Z')
+    .merge(sel)
+    .attr('transform', function(d){
+      return 'translate('+d.x+','+d.y+') rotate('+d.a+') scale('+(1/Math.pow(Math.max(1,curK),0.55))+')';
+    });
+}
+
+function drawStats(evs){
+  var human = evs.filter(function(e){ return e.type==='human'; });
+  var cases = d3.sum(human, function(e){ return e.cases||0; });
+  var deaths= d3.sum(human, function(e){ return e.deaths||0; });
+  /* Some events carry no published figure: the pandemic is left blank on purpose, and an
+     ongoing outbreak may have cases reported before deaths are. Summing `x||0` silently turns
+     those into zero, so a total that is really a floor would read as a count. Mark it. */
+  var cUnk = human.filter(function(e){ return e.cases  == null; });
+  var dUnk = human.filter(function(e){ return e.deaths == null; });
+  var live  = evs.filter(function(e){ return e.active; }).length;
+  var cells = [
+    {n:fmt(cases)  + (cUnk.length ? '+' : ''), k:'Cases in view'},
+    {n:fmt(deaths) + (dUnk.length ? '+' : ''), k:'Deaths in view'},
+    {n:human.length,k:'Human outbreaks'},
+    {n:live,        k:'Ongoing now', alert:live>0}
+  ];
+  var sel = d3.select('#stats').selectAll('div.stat').data(cells);
+  var en = sel.enter().append('div');
+  en.append('div').attr('class','n'); en.append('div').attr('class','k');
+  en.merge(sel)
+    .attr('class', function(d){ return 'stat' + (d.alert?' alert':''); })
+    .select('.n').text(function(d){ return d.n; });
+  var seen = {}, names = [];
+  cUnk.concat(dUnk).forEach(function(e){
+    var n = e.label || e.place;
+    if(!seen[n]){ seen[n] = 1; names.push(n); }
+  });
+  var noteEl = document.getElementById('stats-note');
+  if(names.length){
+    noteEl.textContent = '+ means at least. No published figure for ' + names.join('; ') +
+      ', so ' + (names.length > 1 ? 'they add' : 'it adds') + ' nothing to the marked totals.';
+    noteEl.style.display = '';
+  } else {
+    noteEl.textContent = '';
+    noteEl.style.display = 'none';
+  }
+  d3.select('#stats').selectAll('div.stat').select('.k').text(function(d){ return d.k; });
+}
+
+function drawEvents(){
+  var evs = DATA.outbreaks.filter(visible);
+  document.getElementById('tl-cnt').textContent = evs.length + ' of ' + DATA.outbreaks.length + ' events shown';
+  drawStats(evs);
+
+  /* Paint biggest first so the smallest marker ends up on top and stays clickable. Neighbouring
+     countries in one epidemic sit a few pixels apart — Guinea, Liberia and Sierra Leone are
+     within 11px of each other at the default zoom, and Senegal's single case would otherwise
+     be buried under Guinea's marker with no way to reach it. */
+  evs = evs.slice().sort(function(a,b){
+    var ca = a.cases == null ? -1 : a.cases, cb = b.cases == null ? -1 : b.cases;
+    return cb - ca;
+  });
+
+  var sel = gEvt.selectAll('g.evt').data(evs, function(d){return d.id;});
+  sel.exit().remove();
+
+  var en = sel.enter().append('g').attr('class','evt');
+  en.append('circle').attr('class','ring').attr('r',0).attr('opacity',0);
+  en.append('path').attr('class','mk');
+
+  var all = en.merge(sel).order();
+  all
+    .attr('class', function(d){
+      var cls='evt';
+      if(d.type==='reservoir'||d.type==='context') cls+=' reservoir';
+      if(state.sel===d.id) cls+=' sel';
+      return cls;
+    })
+    .attr('transform', function(d){
+      var p = projection([d.lon,d.lat]);
+      return p ? 'translate('+p[0]+','+p[1]+') scale('+(1/Math.pow(curK,0.55))+')' : 'translate(-9999,-9999)';
+    })
+    .on('mouseenter', function(ev,d){ showTip(ev,d); })
+    .on('mousemove', function(ev){ moveTip(ev); })
+    .on('mouseleave', hideTip)
+    .on('click', function(ev,d){ ev.stopPropagation(); select(d); });
+
+  all.select('path.mk')
+    .attr('d', function(d){
+      var g = GROUPS.filter(function(x){return x.id===d.g;})[0];
+      return symPath(g?g.sym:'circle', markSize(d));
+    })
+    .attr('fill', function(d){ return sevColor(d.deaths); });
+
+  all.select('circle.ring')
+    .attr('r', function(d){ return d.active ? Math.sqrt(markSize(d)/Math.PI)+3 : 0; })
+    .attr('opacity', function(d){ return d.active ? 1 : 0; })
+    .attr('class', function(d){ return d.active ? 'ring pulse' : 'ring'; });
+
+  drawLabels(evs);
+}
+
+function drawLabels(evs){
+  /* Priority: ongoing outbreaks, then the selected one, then the largest events.
+     Labels that cannot be placed close to their marker are dropped rather than
+     stacked into a column. */
+  var cand = evs.filter(function(e){
+    return e.active || state.sel===e.id || state.labels;
+  });
+  /* Rank each event among its own country's candidates, largest first. Splitting the
+     DRC epidemic into eight provinces meant eight DRC candidates crowded out Uganda and
+     Kenya entirely, so a 3-case province was labelled while two countries with active
+     outbreaks were not. Labelling the biggest event in each country first keeps the map
+     showing WHERE the outbreak is before it shows how one country breaks down. */
+  var seenCountry = {};
+  cand.slice().sort(function(a,b){ return (b.cases||0) - (a.cases||0); })
+      .forEach(function(e){
+        var n = seenCountry[e.country] || 0;
+        e._cRank = n;
+        seenCountry[e.country] = n + 1;
+      });
+  cand.sort(function(a,b){
+    if(!!b.active - !!a.active) return !!b.active - !!a.active;
+    if((state.sel===b.id) - (state.sel===a.id)) return (state.sel===b.id)-(state.sel===a.id);
+    if(a._cRank !== b._cRank) return a._cRank - b._cRank;
+    return (b.cases||0) - (a.cases||0);
+  });
+  /* In the default view label at most one event per country. Which of eight crowded DRC
+     provinces wins a slot otherwise comes down to whose neighbours leave room, which put
+     a 3-case province on the map while the 3,716-case one went unlabelled. The labels
+     toggle still shows the full breakdown. */
+  if(!state.labels) cand = cand.filter(function(e){ return e._cRank === 0; });
+  var CAP = state.labels ? 22 : 8;
+
+  var k = Math.max(1, curK);
+  var LH = 24 / k, XGAP = 112 / k, MAXSHIFT = 58 / k;
+  var placed = [], show = [];
+
+  cand.forEach(function(e){
+    if(show.length >= CAP) return;
+    var pt = projection([e.lon,e.lat]);
+    if(!pt) return;
+    e._px = pt[0]; e._py = pt[1];
+    e._off = (Math.sqrt(markSize(e)/Math.PI)+6) / Math.pow(k,0.55);
+
+    var y = e._py, guard = 0, clash = true;
+    while(clash && guard++ < 24){
+      clash = false;
+      for(var i=0;i<placed.length;i++){
+        var o = placed[i];
+        if(Math.abs(o.x - e._px) < XGAP && Math.abs(o.y - y) < LH){
+          y = o.y + LH; clash = true; break;
+        }
+      }
+      if(Math.abs(y - e._py) > MAXSHIFT) return;   /* no room near the marker */
+    }
+    if(Math.abs(y - e._py) > MAXSHIFT) return;
+    e._ly = y;
+    placed.push({x:e._px, y:y});
+    show.push(e);
+  });
+
+  var ls = gLbl.selectAll('g.lblg').data(show, function(d){return d.id;});
+  ls.exit().remove();
+  var en = ls.enter().append('g').attr('class','lblg');
+  en.append('line').attr('class','leader');
+  en.append('text').attr('class','lbl');
+  en.append('text').attr('class','lbl sub');
+
+  var all = en.merge(ls)
+    .attr('transform', function(d){
+      return 'translate('+(d._px + d._off)+','+(d._ly + 3/k)+') scale('+(1/k)+')';
+    });
+
+  all.select('line.leader')
+    .attr('x1', function(d){ return -d._off * k; })
+    .attr('y1', function(d){ return (d._py - d._ly) * k - 3; })
+    .attr('x2', -2).attr('y2', -3)
+    .attr('stroke','var(--text-tertiary)').attr('stroke-width',1)
+    .attr('opacity', function(d){ return Math.abs(d._ly - d._py) > 1.5 ? .5 : 0; });
+
+  /* Eight DRC province events share one country, so a country-only label printed
+     "Dem. Rep. Congo" four times over. Events may carry a shorter, more specific
+     label; everything else still falls back to the country name. */
+  all.select('text.lbl').text(function(d){ return d.label || d.country; });
+  all.select('text.lbl.sub').attr('dy','1.15em')
+    .text(function(d){
+      return (d.active?'ongoing · ':'') + (d.start?d.start.slice(0,4):'') +
+             (d.cases!=null ? ' · '+fmt(d.cases)+' cases' : '');
+    });
+}
+
+/* ---------- tooltip ---------- */
+var tip = document.getElementById('tip');
+function showTip(ev,d){
+  tip.innerHTML =
+    '<div class="t-p">'+d.p+'</div>'+
+    '<div class="t-l">'+d.place+', '+d.country+'</div>'+
+    '<div class="t-n">'+dateLabel(d)+
+      (d.cases!=null ? ' · '+fmt(d.cases)+' cases' : '')+
+      (d.deaths!=null ? ' · '+fmt(d.deaths)+' deaths' : '')+
+    '</div>';
+  tip.style.opacity=1; moveTip(ev);
+}
+function moveTip(ev){
+  var r = document.getElementById('main').getBoundingClientRect();
+  var x = ev.clientX - r.left + 14, y = ev.clientY - r.top + 14;
+  if(x + 270 > r.width) x = ev.clientX - r.left - 270;
+  if(y + 90 > r.height) y = ev.clientY - r.top - 90;
+  tip.style.left=x+'px'; tip.style.top=y+'px';
+}
+function hideTip(){ tip.style.opacity=0; }
+
+/* ---------- seasonality ----------
+ * data.json carries a `season` block computed at build time from the map's own dated
+ * human outbreaks (see build/data.js). Nothing here decides whether a pattern is real;
+ * it only renders what the test found, including the finding of no pattern, which for a
+ * predictive reading matters as much as a positive one. */
+var MO = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var MO1 = ['J','F','M','A','M','J','J','A','S','O','N','D'];
+
+function seasonRow(g, country){
+  var S = (DATA.season && DATA.season.rows) || [];
+  var hit = null;
+  for (var i=0;i<S.length;i++){ if (S[i].g===g && S[i].country===country) hit = S[i]; }
+  if (hit) return hit;
+  for (var j=0;j<S.length;j++){ if (S[j].g===g && S[j].country===null) return S[j]; }
+  return null;
+}
+function monthsIn(w){
+  var set = {};
+  if (!w) return set;
+  for (var k=0;k<w.len;k++) set[((w.start-1+k)%12)] = 1;
+  return set;
+}
+function windowLabel(w){
+  if (!w) return '';
+  if (w.len===1) return MO[w.start-1];
+  return MO[w.start-1] + ' to ' + MO[(w.start-1+w.len-1)%12];
+}
+function pLabel(p){
+  if (p < 0.0001) return 'p < 0.0001';
+  return 'p = ' + (p < 0.01 ? p.toPrecision(1) : p.toFixed(2));
+}
+/* The rail summary: every pair the test touched, so the one positive result is not the
+ * only thing a reader sees. A negative is as much of a finding here as a positive. */
+var MO3 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function seasonSummary(){
+  var host = document.getElementById('season-sum');
+  if (!host) return;
+  var S = (DATA.season && DATA.season.rows) || [];
+  if (!S.length){ host.innerHTML = '<div class="ss-row flat"><span class="who">Nothing testable yet</span></div>'; return; }
+  var html = '';
+  GROUPS.forEach(function(g){
+    var mine = S.filter(function(r){ return r.g === g.id; });
+    if (!mine.length) return;
+    mine.sort(function(a,b){
+      if ((a.country===null) !== (b.country===null)) return a.country===null ? 1 : -1;
+      return b.n - a.n;
+    });
+    mine.forEach(function(r){
+      var where = esc(r.country);
+      if (r.country === null){
+        where = 'map-wide';
+        /* Never let a pooled window read as if every country under it behaved the same. */
+        if (r.seasonal && r.from && r.from.length && r.notFrom && r.notFrom.length)
+          where += ' (from ' + r.from.map(esc).join(' and ') + ' alone)';
+      }
+      var hit = r.seasonal && r.window;
+      html += '<div class="ss-row '+(hit?'hit':'flat')+'">'+
+        '<span class="who"><b>'+groupLabel(g.id)+'</b> · '+where+' <span style="color:var(--text-tertiary)">n='+r.n+'</span></span>'+
+        '<span class="verdict">'+
+          (hit ? MO3[r.window.start-1]+'–'+MO3[(r.window.start-1+r.window.len-1)%12]+
+                 '<span class="sh">'+Math.round(100*r.window.count/r.n)+'%</span>'
+               : 'no signal')+
+        '</span></div>';
+    });
+  });
+  host.innerHTML = html;
+}
+function monthBars(r){
+  var W=288, H=50, slot=W/12, bw=slot-6, top=30;
+  var max = Math.max.apply(null, r.hist) || 1;
+  var inw = monthsIn(r.window);
+  var parts = ['<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+
+    'Month of onset for '+r.n+' outbreaks: '+
+    r.hist.map(function(c,i){ return c ? MO[i]+' '+c : null; }).filter(Boolean).join(', ')+'.'+
+    (r.window ? ' The window drawn under the months is '+windowLabel(r.window)+'.' : '')+'">'];
+  var i, x, h;
+  /* Bars are the data. The window is an annotation, so it is a rule UNDER the bars, never a
+   * band behind them: a tinted full-height rectangle reads as a bar of its own. */
+  for (i=0;i<12;i++){
+    x = i*slot; h = Math.max(r.hist[i] ? 2 : 0, top*r.hist[i]/max);
+    if (h) parts.push('<rect x="'+(x+3).toFixed(1)+'" y="'+(top-h).toFixed(1)+'" width="'+bw.toFixed(1)+
+      '" height="'+h.toFixed(1)+'" fill="var(--sev-3)" rx="1.5"/>');
+    parts.push('<text class="mo'+(inw[i]?' in':'')+'" x="'+(x+slot/2).toFixed(1)+
+      '" y="'+(H-4)+'" text-anchor="middle">'+MO1[i]+'</text>');
+  }
+  /* one rule per contiguous run, so a window that wraps past December draws two */
+  var run = null;
+  for (i=0;i<=12;i++){
+    if (i<12 && inw[i]){ if (run===null) run = i; }
+    else if (run !== null){
+      parts.push('<rect class="winrule" x="'+(run*slot+2).toFixed(1)+'" y="'+(top+2.5)+
+        '" width="'+((i-run)*slot-4).toFixed(1)+'" height="2.5" fill="var(--series-blue)" rx="1.25"/>');
+      run = null;
+    }
+  }
+  return parts.join('') + '</svg>';
+}
+/* The block shown on a human outbreak. Four outcomes, each stated plainly: this country's
+ * own window, this country tested and flat, the virus pooled across the map because this
+ * country has too few dated outbreaks to test alone, or nothing testable at all. A pooled
+ * window is never printed as though it were the country's: the text says whose it is. */
+function seasonBlock(d){
+  if (d.type !== 'human') return '';
+  var S = DATA.season;
+  if (!S || !S.rows) return '';
+  var r = seasonRow(d.g, d.country);
+  var virus = groupLabel(d.g);   /* keep the label's own casing: Nipah is a proper noun */
+  if (!r){
+    return '<div class="d-season"><div class="lab">Spillover season</div>'+
+      '<div class="win none">Not tested here</div>'+
+      '<div class="sub">Fewer than '+S.minN+' dated outbreaks of this virus are recorded for '+
+      esc(d.country)+', and fewer than '+S.minN+' for the group anywhere, so there is no month '+
+      'pattern to test.</div></div>';
+  }
+  var pooled = (r.country === null);
+  var scope  = pooled ? 'on this map' : 'in '+esc(r.country);
+  var head, sub = '';
+  if (pooled){
+    sub = esc(d.country)+' has fewer than '+S.minN+' dated outbreaks of this virus on its own, '+
+          'so this is every outbreak of '+virus+' on the map pooled. ';
+  }
+  if (r.seasonal && r.window){
+    head = windowLabel(r.window) + (pooled ? ' (pooled)' : '');
+    sub += r.window.count+' of '+r.n+' ('+Math.round(100*r.window.count/r.n)+'%) began in '+
+      (r.window.len===1 ? 'that month' : 'those '+r.window.len+' months')+
+      (pooled ? '' : ', counting every dated outbreak of '+virus+' '+scope)+
+      '. Rayleigh '+pLabel(r.p)+'.';
+  } else {
+    head = 'No seasonal signal';
+    sub += 'The '+r.n+' dated outbreaks '+(pooled ? 'pooled here' : 'recorded '+scope)+
+      ' are spread across the year with no preferred month (Rayleigh '+pLabel(r.p)+'), so this '+
+      'record gives no basis for expecting one time of year over another.';
+  }
+  if (pooled && r.notFrom && r.notFrom.length){
+    sub += ' Pooling hides a split: '+
+      (r.from && r.from.length
+        ? 'the pattern is '+r.from.map(esc).join(' and ')+'’s, and '+
+          r.notFrom.map(esc).join(' and ')+' show'+(r.notFrom.length===1?'s':'')+' none.'
+        : r.notFrom.map(esc).join(' and ')+', tested alone, show'+
+          (r.notFrom.length===1?'s':'')+' none.');
+  }
+  /* The windows are computed at build time; live database rows can add outbreaks afterwards.
+   * Rather than let the figures quietly go stale, count the live events for this scope and say
+   * when there are more than the build saw. */
+  var liveSeen = DATA.outbreaks.filter(function(e){
+    return e.type === 'human' && e.g === r.g && (r.country === null || e.country === r.country); }).length;
+  if (r.seen != null && liveSeen > r.seen)
+    sub += ' <b>'+(liveSeen - r.seen)+' outbreak'+(liveSeen - r.seen === 1 ? ' has' : 's have')+
+           ' arrived since this was last computed and '+
+           (liveSeen - r.seen === 1 ? 'is' : 'are')+' not in these figures.</b>';
+  return '<div class="d-season"><div class="lab">Spillover season'+(pooled?' · pooled':'')+'</div>'+
+    '<div class="win'+(r.seasonal && r.window ? '' : ' none')+'">'+head+'</div>'+
+    monthBars(r)+
+    '<div class="sub">'+sub+'</div></div>';
+}
+
+/* ---------- watchlist ----------
+ * data.json carries a `watch` block computed at build time: countries holding a virus in their
+ * bats with no human case of it on record, for the three groups where both layers have been
+ * checked for completeness. Ordered on forest loss, which is a sort key and not a score. */
+/* The watchlist is computed at build time, but its whole claim is "no human case has been
+ * recorded here" - and a live database row is exactly how the first one would arrive. So the rows
+ * are re-checked against the event set the page is actually holding, and a country drops off the
+ * moment a human case of that virus appears in it. A stale list here would print a false
+ * statement, not merely an old one. */
+function watchRows(){
+  var W = (DATA.watch && DATA.watch.rows) || [];
+  /* Which viruses have EVER been recorded in a person, by the event set the page is holding. */
+  var humanVirus = {};
+  DATA.outbreaks.forEach(function(e){
+    if (e.type === 'human') humanVirus[svVirusOf(e)] = 1;
+  });
+  return W.filter(function(r){
+    return !DATA.outbreaks.some(function(e){
+      return e.type === 'human' && e.g === r.g && e.country === r.country; });
+  }).map(function(r){
+    /* `neverHuman` is the strongest claim this list makes - "this virus has never been seen in a
+     * person, in any country" - so it is re-derived here against the live events for the same
+     * reason the country filter is, rather than trusted from the build. Two ways it could
+     * otherwise print as fact: a live database row carrying the first human case of a virus, and
+     * a reservoir record whose `p` the build matched under a name no human event carries (the
+     * "(antibodies only)" form this dataset already uses in the lyssavirus group). The second
+     * was a live bug. `survtest.js` holds both. */
+    var nh = !humanVirus[r.virus];
+    return nh === r.neverHuman ? r : Object.assign({}, r, { neverHuman: nh });
+  });
+}
+function watchRowFor(id){
+  var W = watchRows();
+  for (var i=0;i<W.length;i++) if (W[i].dets.indexOf(id) >= 0) return W[i];
+  return null;
+}
+function haLabel(n){
+  if (n == null) return '—';
+  if (n >= 10000) return d3.format(',.0f')(n);
+  return d3.format(',')(n);
+}
+function trendLabel(f){
+  if (!f || f.ratio == null) return '';
+  if (f.ratio >= 1.15) return '<span class="up">×'+f.ratio.toFixed(1)+'</span>';
+  if (f.ratio <= 0.85) return '×'+f.ratio.toFixed(1);
+  return '×'+f.ratio.toFixed(1);
+}
+function watchSummary(){
+  var host = document.getElementById('watch-sum');
+  var noteEl = document.getElementById('watch-note');
+  if (!host) return;
+  var W = DATA.watch;
+  if (!W || !W.rows || !W.rows.length){ host.innerHTML = ''; return; }
+  var rows = watchRows();
+  if (!rows.length){
+    host.innerHTML = '<div class="ss-row flat"><span class="who">Every country holding one of '+
+      'these viruses in its bats has now recorded a human case of it.</span></div>';
+    if (noteEl) noteEl.textContent = '';
+    return;
+  }
+  host.innerHTML = rows.map(function(r, i){
+    var f = r.forest;
+    return '<button class="wl-row" data-i="'+i+'" type="button">'+
+      '<span class="top"><span class="who"><b>'+esc(r.country)+'</b> · '+esc(r.virus)+'</span>'+
+      '<span class="loss">'+(f ? haLabel(f.recent)+' ha/yr '+trendLabel(f) : 'no forest series')+'</span></span>'+
+      '<span class="sub">'+
+        (r.neverHuman
+          ? '<span class="never">never recorded in a person anywhere</span>'
+          : (r.nearest ? 'nearest human case '+d3.format(',')(r.nearest.km)+' km away, '+
+                         esc(r.nearest.country)+' '+r.nearest.year +
+                         (r.nearest.diagnosedElsewhere ? ' \u2014 but plotted where it was found' : '')
+                       : '<span class="never">a human case of this virus has been '+
+                         'recorded since this list was computed, so the distance here '+
+                         'is not yet measured</span>'))+
+      '</span></button>';
+  }).join('');
+  host.querySelectorAll('.wl-row').forEach(function(btn){
+    btn.onclick = function(){
+      var r = rows[+btn.dataset.i];
+      var ev = DATA.outbreaks.filter(function(e){ return e.id === r.dets[0]; })[0];
+      if (ev) select(ev);
+    };
+  });
+  if (noteEl && rows[0] && rows[0].forest)
+    noteEl.textContent = 'A virus found in a country’s bats, with no human case of it ever '+
+      'recorded there. Ordered by mean primary-forest loss per year over '+
+      (rows[0].forest.to - 4)+'–'+rows[0].forest.to+
+      ', beside how that compares with the 2001–2010 rate. Click one to put it on the map.';
+}
+/* ---- Surveillance: where anyone has looked. Built at build time from the map's own
+ * detections plus a curated set of published surveys; see data.js. The detections half is
+ * derived, so it cannot drift from the map, but live database rows can add a detection the
+ * baseline does not know about - so, like the watchlist, the count is re-derived here against
+ * the event set the page is actually holding rather than trusted from the file. */
+var SV_STATES = [
+  ['detected',  'sv-det', 'found in bats here'],
+  ['serologic', 'sv-ser', 'antibody only'],
+  ['surveyed',  'sv-sur', 'looked, found none'],
+  ['pooled',    'sv-poo', 'looked, result pooled'],
+  ['unknown',   'sv-unk', 'no survey found']
+];
+function svVirusOf(e){
+  return String(e.p).replace(/\s*\((?:in bats|antibodies only)\)\s*$/, '').trim();
+}
+/* live detections, by virus and country, from whatever the page is holding now */
+function svLiveDetections(){
+  var m = {};
+  DATA.outbreaks.forEach(function(e){
+    if (e.type !== 'reservoir') return;
+    m[svVirusOf(e) + '\u0000' + e.country] = 1;
+  });
+  return m;
+}
+function svBlocks(){
+  var S = DATA.surveillance;
+  if (!S || !S.blocks) return [];
+  var live = svLiveDetections();
+  return S.blocks.map(function(b){
+    var counts = { total:0, detected:0, serologic:0, surveyed:0, pooled:0, unknown:0 };
+    var cells = b.cells.map(function(c){
+      /* a live row can only ever turn a cell INTO a detection, never out of one */
+      var st = live[b.virus + '\u0000' + c.country] ? 'detected' : c.state;
+      counts.total++; counts[st]++;
+      return st === c.state ? c : Object.assign({}, c, { state:st, live:true });
+    });
+    return Object.assign({}, b, { cells:cells, counts:counts });
+  });
+}
+function surveillanceSummary(){
+  var host = document.getElementById('surv-sum');
+  var headEl = document.getElementById('surv-head');
+  if (!host) return;
+  var blocks = svBlocks();
+  if (!blocks.length){ host.innerHTML = ''; if (headEl) headEl.textContent = ''; return; }
+  var tot = { total:0, detected:0, serologic:0, surveyed:0, pooled:0, unknown:0 };
+  blocks.forEach(function(b){ Object.keys(tot).forEach(function(k){ tot[k] += b.counts[k]; }); });
+  if (headEl)
+    headEl.innerHTML = 'Of the <b>'+tot.total+'</b> country-and-virus pairs inside the reservoir '+
+      'ranges this map shades, <b>'+tot.unknown+'</b> have no published bat survey that this '+
+      'sweep could find. Not no virus — no look.';
+  host.innerHTML = blocks.map(function(b){
+    var segs = SV_STATES.map(function(st){
+      var n = b.counts[st[0]];
+      if (!n) return '';
+      return '<i class="'+st[1]+'" style="flex:'+n+' 1 0" title="'+n+' '+st[2]+'"></i>';
+    }).join('');
+    var leg = SV_STATES.map(function(st){
+      var n = b.counts[st[0]];
+      return n ? '<b>'+n+'</b> '+st[2] : '';
+    }).filter(Boolean).join(' · ');
+    return '<div class="sv-row">'+
+      '<div class="top"><span class="who">'+esc(b.virus)+'</span>'+
+      '<span class="frac">'+b.counts.detected+' of '+b.counts.total+'</span></div>'+
+      '<div class="sv-bar" role="img" aria-label="'+esc(b.virus)+': '+
+        SV_STATES.map(function(st){ var n=b.counts[st[0]]; return n ? n+' '+st[2] : ''; })
+          .filter(Boolean).join(', ')+'">'+segs+'</div>'+
+      '<div class="leg">'+leg+'</div>'+
+      /* Name the countries somebody actually looked in. Without this they exist only inside a
+       * count: most of them have no event on this map, so there is nothing to click to find
+       * them, and a survey that found nothing would be the least visible thing on the page. */
+      (function(){
+        var parts = SV_STATES.filter(function(st){
+          return st[0] !== 'detected' && st[0] !== 'unknown';
+        }).map(function(st){
+          var cs = b.cells.filter(function(c){ return c.state === st[0]; })
+                          .map(function(c){ return esc(c.country); });
+          return cs.length ? '<b>' + st[2] + ':</b> ' + cs.join(', ') : '';
+        }).filter(Boolean);
+        return parts.length ? '<div class="leg named">'+parts.join(' \u00b7 ')+'</div>' : '';
+      })()+
+      (b.note ? '<div class="vnote">'+esc(b.note)+'</div>' : '')+
+      (b.outsideRange && b.outsideRange.length
+        ? '<div class="outside">Also found in bats in '+
+          b.outsideRange.map(esc).join(', ')+', outside the range counted here.</div>' : '')+
+      '</div>';
+  }).join('');
+}
+/* The block shown on any event of a covered virus: has anyone looked in THIS country? */
+function surveillanceBlock(d){
+  if (d.type === 'context') return '';
+  var virus = svVirusOf(d), blocks = svBlocks(), b = null;
+  for (var i=0;i<blocks.length;i++) if (blocks[i].virus === virus) b = blocks[i];
+  if (!b) return '';
+  var cell = null;
+  b.cells.forEach(function(c){ if (c.country === d.country) cell = c; });
+  if (!cell) return '';
+  var head, sub;
+  if (cell.state === 'detected'){
+    /* the map already says this loudly; the useful fact here is the denominator */
+    head = 'Looked for in ' + esc(d.country) + ': found';
+    sub = 'One of the ' + b.counts.detected + ' countries of ' + b.counts.total +
+          ' in this virus’s mapped reservoir range where it has been found in a bat.';
+  } else if (cell.state === 'unknown'){
+    head = 'Nobody has looked in ' + esc(d.country);
+    sub = 'This map shades ' + esc(d.country) + ' as reservoir range for ' + esc(virus) +
+          ', and the sweep behind this layer found no published survey of its bats for that '+
+          'virus. ' + b.counts.unknown + ' of the ' + b.counts.total + ' countries in that range '+
+          'are in the same position. Absence of a detection here is absence of a search.';
+  } else {
+    head = (cell.state === 'serologic' ? 'Antibody only in ' :
+            cell.state === 'pooled'    ? 'Looked for in ' : 'Looked for and not found in ') +
+           esc(d.country);
+    sub = esc(cell.result || '') +
+      (cell.taxa ? ' <span class="sv-meta">' + esc(cell.taxa) +
+        (cell.years ? ', ' + esc(cell.years) : '') +
+        (cell.assay ? '; ' + esc(cell.assay) : '') + '.</span>' : '') +
+      (cell.src ? ' <span class="sv-meta">' + esc(cell.src) + '</span>' : '');
+  }
+  return '<div class="d-season"><div class="lab">Who has looked</div>'+
+    '<div class="head">'+head+'</div><div class="sub">'+sub+'</div></div>';
+}
+/* The block shown on a reservoir detection that is on the watchlist. */
+function watchBlock(d){
+  if (d.type !== 'reservoir') return '';
+  var r = watchRowFor(d.id);
+  if (!r) return '';
+  var f = r.forest;
+  var head = r.neverHuman ? 'No human case of this virus anywhere'
+                          : 'No human case recorded in '+esc(r.country);
+  var sub;
+  if (r.neverHuman){
+    sub = esc(r.virus)+' has been found in bats here and has never been recorded in a person, '+
+          'in any country. That is a different thing from a country a known human pathogen has '+
+          'so far missed, and the list says so rather than letting it read as a near miss.';
+  } else {
+    sub = esc(r.virus)+' is in the bats of '+esc(r.country)+' and no human case of it has ever '+
+          'been recorded in the country'+
+          (r.nearest ? '. The nearest on this map is '+d3.format(',')(r.nearest.km)+' km away, '+
+                       esc(r.nearest.place)+', '+esc(r.nearest.country)+', '+r.nearest.year : '')+'.';
+    if (r.nearest && r.nearest.diagnosedElsewhere)
+      sub += ' That distance is to where the case was found, not to where it came from \u2014 '+
+             esc(r.nearest.diagnosedElsewhere)+', so the virus was really closer than the figure says.';
+  }
+  if (f){
+    sub += ' '+esc(r.country)+' lost a mean of '+haLabel(f.recent)+' hectares of primary forest a '+
+      'year over '+(f.to-4)+'–'+f.to+
+      (f.ratio != null
+        ? ', '+(f.ratio >= 1.1 ? f.ratio.toFixed(1)+'× its 2001–2010 rate'
+              : f.ratio <= 0.9 ? 'down to '+f.ratio.toFixed(1)+'× its 2001–2010 rate'
+              : 'about its 2001–2010 rate')
+        : '')+'.';
+  }
+  sub += ' This is where a virus and people overlap with nothing recorded between them, not a '+
+         'forecast that something will happen.';
+  return '<div class="d-season"><div class="lab">Watchlist</div>'+
+    '<div class="win'+(r.neverHuman ? ' none' : '')+'">'+head+'</div>'+
+    '<div class="sub">'+sub+'</div></div>';
+}
+
+/* ---------- detail ---------- */
+function select(d){
+  state.sel = d.id;
+  var el = document.getElementById('detail');
+  var isRes = (d.type==='reservoir'||d.type==='context');
+  var tag = d.active ? '<span class="d-tag active">Ongoing</span>'
+          : d.type==='context' ? '<span class="d-tag res">Context, not an outbreak</span>'
+          : isRes ? '<span class="d-tag res">Found in bats</span>' : '';
+  el.innerHTML =
+    '<div class="d-head"><div class="row"><div>'+
+      tag+
+      '<h3>'+d.p+'</h3>'+
+      '<div class="where">'+d.place+', '+d.country+'</div>'+
+    '</div><button class="d-close" id="dclose" aria-label="Close">×</button></div></div>'+
+    '<div class="d-body">'+
+      '<div class="d-stats">'+
+        '<div class="d-stat"><div class="n">'+fmt(d.cases)+'</div><div class="k">Cases</div></div>'+
+        '<div class="d-stat"><div class="n">'+fmt(d.deaths)+'</div><div class="k">Deaths</div></div>'+
+        '<div class="d-stat"><div class="n" style="font-size:13px;padding-top:7px">'+dateLabel(d)+'</div><div class="k">Period</div></div>'+
+      '</div>'+
+      (d.cases && d.deaths!=null && d.cases>0
+        ? '<div class="d-cfr"><span>Case fatality</span><b>'+Math.round(100*d.deaths/d.cases)+'%</b></div>' : '')+
+      (d.route ? '<div class="d-kv"><span>Spillover route</span><div>'+d.route+'</div></div>' : '')+
+      (d.host  ? '<div class="d-kv"><span>Reservoir / source</span><div>'+d.host+'</div></div>' : '')+
+      seasonBlock(d)+
+      watchBlock(d)+
+      surveillanceBlock(d)+
+      (d.note ? '<div class="d-note">'+d.note+'</div>' : '')+
+      '<div class="d-src">'+groupLabel(d.g)+' · Source: '+d.src+'</div>'+
+    '</div>';
+  el.classList.add('open');
+  document.getElementById('dclose').onclick = deselect;
+  drawEvents();
+}
+function deselect(){
+  state.sel=null;
+  document.getElementById('detail').classList.remove('open');
+  drawEvents();
+}
+
+/* ---------- species panel ---------- */
+function speciesDetail(s){
+  var el = document.getElementById('detail');
+  el.innerHTML =
+    '<div class="d-head"><div class="row"><div>'+
+      '<span class="d-tag res">Reservoir species</span>'+
+      '<h3 style="font-style:italic">'+s.name+'</h3>'+
+      '<div class="where">'+esc(s.common)+' · '+esc(s.iucn)+'</div>'+
+    '</div><button class="d-close" id="dclose" aria-label="Close">×</button></div></div>'+
+    '<div class="d-body">'+
+      '<div class="d-note">'+s.note+'</div>'+
+      '<div class="d-src">'+esc(s.src)+'. '+s.countries.length+' countries shaded'+
+        ((s.omits&&s.omits.length)
+          ? ', withholding '+s.omits.map(esc).join(' and ')+', whose national outline would colour far more ground than the species occupies'
+          : '')+
+        '. Country shading, not a modelled range polygon.</div>'+
+    '</div>';
+  el.classList.add('open');
+  document.getElementById('dclose').onclick = function(){
+    el.classList.remove('open');
+  };
+}
+
+/* ---------- controls ---------- */
+function buildControls(){
+  var pf = d3.select('#path-filters');
+  GROUPS.forEach(function(g){
+    var n = DATA.outbreaks.filter(function(e){return e.g===g.id;}).length;
+    var lab = pf.append('label').attr('class','chk');
+    lab.append('input').attr('type','checkbox').property('checked',true)
+      .on('change', function(){
+        if(this.checked) state.groups.add(g.id); else state.groups.delete(g.id);
+        drawEvents();
+      });
+    lab.append('span').attr('class','glyph').html(
+      '<svg width="16" height="16" viewBox="-8 -8 16 16">'+
+      '<path d="'+symPath(g.sym,80)+'" fill="var(--sev-3)" stroke="var(--surface-0)" stroke-width="1"/></svg>'
+    );
+    lab.append('span').html(g.label);
+    lab.append('span').attr('class','cnt').text(n);
+  });
+
+  var sf = d3.select('#sp-filters');
+  var none = sf.append('label').attr('class','chk');
+  none.append('input').attr('type','radio').attr('name','sp').attr('value','').property('checked',true)
+    .on('change', function(){ state.species=null; drawLayers(); });
+  none.append('span').text('None');
+
+  DATA.species.forEach(function(s){
+    var lab = sf.append('label').attr('class','chk');
+    lab.append('input').attr('type','radio').attr('name','sp').attr('value',s.id)
+      .on('change', function(){ state.species=s.id; drawLayers(); speciesDetail(s); });
+    var sp = lab.append('span');
+    sp.append('span').attr('class','sci').text(s.name);
+    sp.append('br');
+    sp.append('span').style('font-size','11px').style('color','var(--text-tertiary)').text(s.common);
+  });
+
+  var mf = d3.select('#mig-filters');
+  DATA.migration.forEach(function(m){
+    var lab = mf.append('label').attr('class','chk');
+    lab.append('input').attr('type','checkbox')
+      .on('change', function(){
+        if(this.checked) state.mig.add(m.id); else state.mig.delete(m.id);
+        drawLayers();
+      });
+    lab.append('span').text(m.name);
+  });
+  mf.append('p').attr('class','hint')
+    .text('Routes are directional sketches. Each names its study and how many animals that study followed \u2014 none of them is a GPS track.');
+
+  buildSightControls();
+
+  var ROUTES = DATA.routes || [];
+  state.routes = new Set(ROUTES.map(function(r){ return r.id; }));
+  var rf = d3.select('#rt-filters');
+  ROUTES.forEach(function(r){
+    var n = DATA.outbreaks.filter(function(e){ return e.type==='human' && e.rt===r.id; }).length;
+    var lab = rf.append('label').attr('class','chk');
+    lab.append('input').attr('type','checkbox').property('checked',true)
+      .on('change', function(){
+        if(this.checked) state.routes.add(r.id); else state.routes.delete(r.id);
+        drawEvents();
+      });
+    lab.append('span').html(r.label);
+    lab.append('span').attr('class','cnt').text(n);
+  });
+
+  document.getElementById('f-human').onchange = function(){ state.human=this.checked; drawEvents(); };
+  document.getElementById('f-res').onchange   = function(){ state.res=this.checked; drawEvents(); };
+  document.getElementById('f-forest').onchange= function(){ state.forest=this.checked; drawLayers(); };
+
+  document.getElementById('c-human').textContent =
+    DATA.outbreaks.filter(function(e){return e.type==='human';}).length;
+  document.getElementById('c-res').textContent =
+    DATA.outbreaks.filter(function(e){return e.type!=='human';}).length;
+
+  drawForestNote();
+
+  document.getElementById('src-note').innerHTML =
+    'Outbreaks: WHO Disease Outbreak News, US CDC outbreak histories and ECDC situation updates. '+
+    'Reservoir ranges: IUCN Red List countries of occurrence, assessment year on each species panel. Migration routes and spillover detail: the peer-reviewed papers named on each panel, including those in this project. '+
+    'Recent sightings: GBIF (including iNaturalist research-grade records). '+
+    'Recent research: PubMed. Forest loss: Global Forest Watch / UMD, annual primary-forest loss '+
+    '2001&ndash;2025. '+
+    'Every event carries its own source — click a marker to see it.';
+
+  /* ---------- export ---------- *
+   * Writes the events the current filters leave visible, so the file matches what is on
+   * screen. The artifact `downloads` capability resolves to null for anyone but the owner
+   * and may be declined, so every path falls back to the clipboard and says what happened. */
+  var DL = null;
+  if(window.claude && typeof window.claude.use === 'function'){
+    window.claude.use('downloads').then(function(d){ DL = d; }).catch(function(){ DL = null; });
+  }
+  var EXPORT_COLS = ['id','label','g','p','place','country','lat','lon','cases','deaths',
+                     'start','end','type','active','route','rt','host','note','src'];
+  var EXPORT_HEAD = ['id','label','pathogen_group','pathogen','place','country','lat','lon',
+                     'cases','deaths','start','end','type','active','route','route_class',
+                     'reservoir_host','note','source'];
+  function csvCell(v){
+    if(v === null || v === undefined) return '';
+    var t = String(v);
+    return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g,'""') + '"' : t;
+  }
+  function buildCSV(rows){
+    var lines = [EXPORT_HEAD.join(',')];
+    rows.forEach(function(e){
+      lines.push(EXPORT_COLS.map(function(c){ return csvCell(e[c]); }).join(','));
+    });
+    return lines.join('\r\n');
+  }
+  function buildGeo(rows){
+    return JSON.stringify({
+      type:'FeatureCollection',
+      meta:{
+        source:'Bat-Borne Disease Map — Asia and Africa',
+        outbreaks_asof: DATA.asof || null,
+        generated: new Date().toISOString().slice(0,10),
+        window:{from:state.from, to:state.to},
+        filters:{
+          pathogens: Array.from(state.groups),
+          routes: state.routes ? Array.from(state.routes) : null,
+          human: state.human, reservoir: state.res
+        },
+        events: rows.length,
+        note:'Coordinates locate the reported place of an outbreak or detection, not a case '+
+             'location. Each feature carries its own source in properties.src.'
+      },
+      features: rows.map(function(e){
+        var pr = {};
+        EXPORT_COLS.forEach(function(c){
+          if(c === 'lat' || c === 'lon') return;
+          pr[c] = (e[c] === undefined ? null : e[c]);
+        });
+        return {type:'Feature', geometry:{type:'Point', coordinates:[e.lon, e.lat]}, properties:pr};
+      })
+    }, null, 2);
+  }
+  var expNote = document.getElementById('exp-note');
+  function say(msg){ expNote.textContent = msg; }
+  function copyFallback(data, why){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(data)
+        .then(function(){ say(why + ' Copied to the clipboard instead (' +
+                              data.length.toLocaleString() + ' characters).'); })
+        .catch(function(){ say(why + ' The clipboard was refused too, so nothing was copied.'); });
+    } else {
+      say(why + ' No clipboard is available in this view either.');
+    }
+  }
+  function doExport(kind){
+    var rows = DATA.outbreaks.filter(visible);
+    if(!rows.length){ say('Nothing to export — no events pass the current filters.'); return; }
+    var span = state.from + '-' + state.to;
+    var name = kind === 'csv' ? 'bat-events_' + span + '.csv'
+                              : 'bat-events_' + span + '.geo.json';
+    var data = kind === 'csv' ? buildCSV(rows) : buildGeo(rows);
+    if(!DL){
+      copyFallback(data, 'Downloads are not available in this view.');
+      return;
+    }
+    /* called straight from the click so the host may skip its confirmation */
+    DL.save({filename:name, data:data}).then(function(){
+      say('Saved ' + name + ' — ' + rows.length + ' events.');
+    }).catch(function(err){
+      var code = (err && err.code) || 'unavailable';
+      if(code === 'declined'){ say('Download declined — nothing was saved.'); return; }
+      if(code === 'rate_limited'){ say('Too many downloads at once. Wait a moment and try again.'); return; }
+      copyFallback(data, 'The download failed (' + code + ').');
+    });
+  }
+  document.getElementById('btn-csv').onclick = function(){ doExport('csv'); };
+  document.getElementById('btn-geo').onclick = function(){ doExport('geo'); };
+
+  var lgT = document.getElementById('lg-toggle'), lgEl = document.getElementById('legend');
+  if(window.matchMedia('(max-width:860px)').matches){
+    lgEl.classList.add('collapsed');
+    lgT.setAttribute('aria-expanded','false');
+  }
+  lgT.onclick = function(){
+    var open = lgEl.classList.toggle('collapsed') === false;
+    lgT.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+
+  var btnL = document.getElementById('btn-labels');
+  btnL.onclick = function(){
+    state.labels=!state.labels;
+    btnL.classList.toggle('on', state.labels);
+    drawEvents();
+  };
+  document.getElementById('btn-reset').onclick = function(){
+    svg.transition().duration(500).call(zoom.transform, d3.zoomIdentity);
+  };
+  document.getElementById('btn-table').onclick = openTable;
+  document.getElementById('tclose').onclick = function(){ closeDialog('tableview'); };
+  document.getElementById('btn-papers').onclick = openPapers;
+  document.getElementById('pclose').onclick = function(){ closeDialog('papersview'); };
+  document.getElementById('zin').onclick  = function(){ svg.transition().duration(250).call(zoom.scaleBy,1.6); };
+  document.getElementById('zout').onclick = function(){ svg.transition().duration(250).call(zoom.scaleBy,1/1.6); };
+}
+
+/* sightings controls — a master toggle plus one checkbox per species */
+function buildSightControls(){
+  var all = DATA.sightings || [];
+  var cnt = {};
+  all.forEach(function(s){ cnt[s.sp] = (cnt[s.sp]||0) + 1; });
+
+  var sf = d3.select('#sight-filters');
+  sf.selectAll('*').remove();
+  DATA.species.forEach(function(s){
+    if(!cnt[s.id]) return;
+    var lab = sf.append('label').attr('class','chk');
+    lab.append('input').attr('type','checkbox').attr('data-sp', s.id)
+      .property('checked', state.sight.has(s.id))
+      .on('change', function(){
+        if(this.checked) state.sight.add(s.id); else state.sight.delete(s.id);
+        syncSightMaster();
+        drawSightings();
+      });
+    lab.append('span').attr('class','sw');
+    var t = lab.append('span');
+    t.append('span').attr('class','sci').text(s.name);
+    lab.append('span').attr('class','cnt').text(cnt[s.id]);
+  });
+
+  var master = document.getElementById('f-sight-all');
+  master.onchange = function(){
+    state.sight = new Set();
+    if(this.checked) DATA.species.forEach(function(s){ if(cnt[s.id]) state.sight.add(s.id); });
+    sf.selectAll('input').property('checked', this.checked);
+    drawSightings();
+  }.bind(master);
+
+  var meta = DATA.sightingMeta || {};
+  var win = meta.window || {};
+  /* totalInWindow is the GBIF count for the exact documented query, so this
+     denominator can be reproduced. Never substitute an all-time count. */
+  var tot = meta.totalInWindow || 0;
+  d3.select('#sight-note').html(
+    (all.length
+      ? all.length + ' points from ' + (win.from || '?') + ' to ' + (win.to || '?') +
+        (tot ? ', out of ' + d3.format(',')(tot) + ' georeferenced records in that window. ' : '. ')
+      : '') +
+    (meta.note || '')
+  );
+}
+function syncSightMaster(){
+  var cnt = {};
+  (DATA.sightings||[]).forEach(function(s){ cnt[s.sp]=(cnt[s.sp]||0)+1; });
+  var n = Object.keys(cnt).length;
+  var master = document.getElementById('f-sight-all');
+  master.checked = state.sight.size === n && n > 0;
+  master.indeterminate = state.sight.size > 0 && state.sight.size < n;
+}
+
+function openPapers(){
+  var papers = (DATA.papers || []).slice();
+  var el = document.getElementById('paperlist');
+  el.innerHTML = '';
+  papers.forEach(function(p){
+    var a = document.createElement('a');
+    a.className = 'paper';
+    a.href = p.doi ? ('https://doi.org/' + p.doi) : (p.pmid ? ('https://pubmed.ncbi.nlm.nih.gov/' + p.pmid + '/') : '#');
+    a.target = '_blank'; a.rel = 'noopener';
+    var tag = document.createElement('div');
+    tag.innerHTML = '<span class="pg">' + groupLabel(p.g) + '</span>';
+    var t = document.createElement('span'); t.className = 'pt'; t.textContent = p.title;
+    tag.appendChild(t);
+    var m = document.createElement('div'); m.className = 'pm';
+    m.textContent = (p.author || '') + ' · ' + (p.journal || '') + ' · ' + (p.date || '');
+    var l = document.createElement('div'); l.className = 'pl';
+    l.textContent = p.doi ? ('doi.org/' + p.doi) : ('PMID ' + p.pmid);
+    a.appendChild(tag); a.appendChild(m); a.appendChild(l);
+    el.appendChild(a);
+  });
+  var meta = DATA.paperMeta || {};
+  document.getElementById('psub').textContent =
+    papers.length + ' recent papers · ' + (meta.updated ? 'updated ' + meta.updated + ' · ' : '') +
+    'from PubMed, filtered to bat-borne pathogen spillover. Opens each paper at its publisher.';
+  openDialog('papersview');
+}
+
+/* ---------- timeline ---------- */
+var PRESETS = [
+  {id:'all', label:'All'},
+  {id:'c21', label:'2000+', from:2000},
+  {id:'y25', label:'25 yrs', span:25},
+  {id:'y10', label:'10 yrs', span:10},
+  {id:'y3',  label:'3 yrs',  span:3}
+];
+var SPEEDS = [1, 2, 4, 0.5];
+var tlBound = false;
+
+function clampWindow(){
+  if(state.from < YMIN) state.from = YMIN;
+  if(state.to   > YMAX) state.to   = YMAX;
+  if(state.from > state.to) state.from = state.to;
+}
+function yearToPct(y){
+  return YMAX===YMIN ? 0 : (y - YMIN) / (YMAX - YMIN) * 100;
+}
+function xToYear(clientX){
+  var r = document.getElementById('track').getBoundingClientRect();
+  if(!r.width) return YMIN;
+  var f = (clientX - r.left) / r.width;
+  return Math.round(YMIN + Math.max(0, Math.min(1, f)) * (YMAX - YMIN));
+}
+
+function renderTimeline(){
+  clampWindow();
+  var band = document.getElementById('band');
+  var l = yearToPct(state.from), r = yearToPct(state.to);
+  band.style.left  = l + '%';
+  band.style.width = Math.max(0, r - l) + '%';
+
+  document.getElementById('tl-yr').textContent =
+    (state.from <= YMIN && state.to >= YMAX)
+      ? 'All years, ' + YMIN + '–' + YMAX
+      : (state.from === state.to ? String(state.from) : state.from + '–' + state.to);
+
+  document.getElementById('h-from').setAttribute('aria-valuenow', state.from);
+  document.getElementById('h-to').setAttribute('aria-valuenow', state.to);
+
+  d3.select('#spark').selectAll('i')
+    .classed('on', function(y){ return y >= state.from && y <= state.to; });
+
+  d3.select('#presets').selectAll('button').classed('on', function(d){
+    if(!d) return false;
+    if(d.id === 'all') return state.from <= YMIN && state.to >= YMAX;
+    if(d.from != null) return state.from === d.from && state.to >= YMAX;
+    if(d.span != null) return state.to >= YMAX && state.from === Math.max(YMIN, YMAX - d.span + 1);
+    return false;
+  });
+
+  drawEvents();
+  drawSightings();
+  /* The forest shading is a sum over the visible years, so it has to be recomputed
+     when the window moves. Only when the layer is on — this also runs on every
+     playback tick. */
+  if(state.forest) drawLayers();
+}
+
+function stopPlay(){
+  state.playing = false;
+  var b = document.getElementById('play');
+  if(b) b.innerHTML = '&#9654;';
+  /* restore the announcement once the window stops moving — see startPlay */
+  var c = document.getElementById('tl-cnt');
+  if(c){ c.setAttribute('aria-live','polite'); }
+  if(state.timer){ clearInterval(state.timer); state.timer = null; }
+}
+
+function buildTimeline(){
+  stopPlay();
+  YMIN = Math.min(YMIN, d3.min(DATA.outbreaks, yearOf) || YMIN);
+  YMAX = Math.max(YMAX, d3.max(DATA.outbreaks, yearOf) || YMAX);
+
+  document.getElementById('tl-min').textContent = YMIN;
+  document.getElementById('tl-max').textContent = YMAX;
+
+  var years  = d3.range(YMIN, YMAX + 1);
+  var counts = {};
+  DATA.outbreaks.forEach(function(e){ var y = yearOf(e); counts[y] = (counts[y]||0) + 1; });
+  var maxc = d3.max(years, function(y){ return counts[y]||0; }) || 1;
+
+  var bars = d3.select('#spark').selectAll('i').data(years, function(y){ return y; });
+  bars.exit().remove();
+  bars.enter().append('i').merge(bars)
+    .attr('title', function(y){ return y + ': ' + (counts[y]||0) + ' events'; })
+    .style('height', function(y){ return (3 + 21 * (counts[y]||0) / maxc) + 'px'; });
+
+  var ps = d3.select('#presets').selectAll('button').data(PRESETS, function(d){ return d.id; });
+  ps.exit().remove();
+  ps.enter().append('button').merge(ps)
+    .text(function(d){ return d.label; })
+    .on('click', function(ev, d){
+      stopPlay();
+      if(d.id === 'all'){ state.from = YMIN; state.to = YMAX; }
+      else if(d.from != null){ state.from = Math.max(YMIN, d.from); state.to = YMAX; }
+      else { state.to = YMAX; state.from = Math.max(YMIN, YMAX - d.span + 1); }
+      renderTimeline();
+    });
+
+  bindTimelineOnce();
+  renderTimeline();
+}
+
+function bindTimelineOnce(){
+  if(tlBound) return;
+  tlBound = true;
+
+  var track = document.getElementById('track');
+  var band  = document.getElementById('band');
+  var hFrom = document.getElementById('h-from');
+  var hTo   = document.getElementById('h-to');
+  var drag  = null;
+
+  function startDrag(kind, ev){
+    stopPlay();
+    drag = {kind:kind, startX:ev.clientX, from:state.from, to:state.to};
+    if(kind === 'band') band.classList.add('drag');
+    try { ev.target.setPointerCapture(ev.pointerId); } catch(e){}
+    ev.preventDefault(); ev.stopPropagation();
+  }
+  function moveDrag(ev){
+    if(!drag) return;
+    if(drag.kind === 'from'){
+      state.from = Math.min(xToYear(ev.clientX), state.to);
+    } else if(drag.kind === 'to'){
+      state.to = Math.max(xToYear(ev.clientX), state.from);
+    } else {
+      var r = track.getBoundingClientRect();
+      if(!r.width) return;
+      var shift = Math.round((ev.clientX - drag.startX) / r.width * (YMAX - YMIN));
+      var w  = drag.to - drag.from;
+      var nf = Math.max(YMIN, Math.min(YMAX - w, drag.from + shift));
+      state.from = nf; state.to = nf + w;
+    }
+    renderTimeline();
+  }
+  function endDrag(){ drag = null; band.classList.remove('drag'); }
+
+  hFrom.addEventListener('pointerdown', function(ev){ startDrag('from', ev); });
+  hTo  .addEventListener('pointerdown', function(ev){ startDrag('to',   ev); });
+  band .addEventListener('pointerdown', function(ev){ startDrag('band', ev); });
+  window.addEventListener('pointermove', moveDrag);
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+
+  /* a click on bare track moves whichever handle is nearer */
+  track.addEventListener('pointerdown', function(ev){
+    if(drag) return;
+    stopPlay();
+    var y = xToYear(ev.clientX);
+    if(Math.abs(y - state.from) <= Math.abs(y - state.to)) state.from = Math.min(y, state.to);
+    else state.to = Math.max(y, state.from);
+    renderTimeline();
+  });
+
+  function keys(el, which){
+    el.addEventListener('keydown', function(ev){
+      var step = ev.shiftKey ? 10 : 1, d = 0;
+      if(ev.key === 'ArrowLeft'  || ev.key === 'ArrowDown') d = -step;
+      else if(ev.key === 'ArrowRight' || ev.key === 'ArrowUp') d = step;
+      else if(ev.key === 'Home') d = -9999;
+      else if(ev.key === 'End')  d =  9999;
+      else return;
+      stopPlay();
+      if(which === 'from') state.from = Math.max(YMIN, Math.min(state.to, state.from + d));
+      else state.to = Math.min(YMAX, Math.max(state.from, state.to + d));
+      renderTimeline();
+      ev.preventDefault();
+    });
+  }
+  keys(hFrom, 'from'); keys(hTo, 'to');
+
+  var speedBtn = document.getElementById('speed');
+  speedBtn.addEventListener('click', function(){
+    var wasPlaying = state.playing;
+    var i = SPEEDS.indexOf(state.speed);
+    state.speed = SPEEDS[(i + 1) % SPEEDS.length];
+    speedBtn.innerHTML = state.speed + '&times;';
+    if(wasPlaying){ stopPlay(); startPlay(); }
+  });
+
+  document.getElementById('play').addEventListener('click', function(){
+    if(state.playing) stopPlay(); else startPlay();
+  });
+}
+
+/* Play advances the end of the window. If a start year has been set, the whole
+   window slides at a fixed width instead, so you can sweep a moving decade. */
+function startPlay(){
+  var sliding = state.from > YMIN;
+  var width   = state.to - state.from;
+  if(state.to >= YMAX){
+    if(sliding){ state.from = YMIN; state.to = YMIN + width; }
+    else { state.to = YMIN; }
+    renderTimeline();
+  }
+  state.playing = true;
+  document.getElementById('play').innerHTML = '&#10073;&#10073;';
+  /* The event count is a live region. During playback it changes several times a second, which
+     would make a screen reader read a new number continuously; silence it until play stops. */
+  var cnt = document.getElementById('tl-cnt');
+  if(cnt){ cnt.setAttribute('aria-live','off'); }
+  state.timer = setInterval(function(){
+    if(state.to >= YMAX){ stopPlay(); return; }
+    state.to += 1;
+    if(sliding) state.from = Math.min(state.to, state.from + 1);
+    renderTimeline();
+  }, Math.round(170 / state.speed));
+}
+
+/* ---------- table ---------- */
+function openTable(){
+  /* The table shows exactly what the map shows. It used to list all 158 events whatever the
+     filters said, so the map could show 28 events beside a table of 158 — and it meant the table
+     was not an accessible equivalent of the map, which is the job it has to do. */
+  var rows = DATA.outbreaks.filter(visible).sort(function(a,b){
+    return d3.descending(a.start||'', b.start||'');
+  });
+  var html = '<caption class="sr-only">Bat-borne disease events currently shown on the map, '+
+             'newest first. ' + rows.length + ' of ' + DATA.outbreaks.length + ' events.</caption>'+
+             '<thead><tr><th scope="col">Period</th><th scope="col">Pathogen</th><th scope="col">Location</th>'+
+             '<th class="num" scope="col">Cases</th><th class="num" scope="col">Deaths</th>'+
+             '<th class="num" scope="col">CFR</th><th scope="col">Type</th>'+
+             '<th scope="col">Spillover route</th><th scope="col">Reservoir / source</th>'+
+             '<th scope="col">Notes</th><th scope="col">Source</th></tr></thead><tbody>';
+  rows.forEach(function(d){
+    html += '<tr class="t-row" tabindex="0" role="button" data-id="'+d.id+'" '+
+            'aria-label="Show '+esc(d.p+' in '+d.place+', '+d.country)+' on the map">'+
+      '<td style="white-space:nowrap">'+dateLabel(d)+'</td>'+
+      '<td>'+d.p+'</td>'+
+      '<td>'+d.place+'<br><span style="color:var(--text-tertiary)">'+d.country+'</span></td>'+
+      '<td class="num">'+fmt(d.cases)+'</td>'+
+      '<td class="num">'+fmt(d.deaths)+'</td>'+
+      '<td class="num">'+((d.cases && d.deaths!=null && d.cases>0) ? Math.round(100*d.deaths/d.cases)+'%' : '—')+'</td>'+
+      '<td>'+(d.active?'Ongoing':(d.type==='human'?'Human outbreak':d.type==='reservoir'?'Found in bats':'Context'))+'</td>'+
+      '<td class="t-note" style="max-width:180px">'+(d.route||'—')+'</td>'+
+      '<td class="t-note" style="max-width:180px">'+(d.host||'—')+'</td>'+
+      '<td class="t-note">'+(d.note||'')+'</td>'+
+      '<td style="color:var(--text-tertiary);font-size:11px">'+d.src+'</td>'+
+    '</tr>';
+  });
+  html += '</tbody>';
+  var tblEl = document.getElementById('tbl');
+  tblEl.innerHTML = html;
+  /* A row is the only way to reach an event whose marker sits exactly under another one —
+     the two Mokola cases in Ibadan, the two Duvenhage cases in South Africa, and the three
+     West African Ebola capitals are all within a few pixels of a neighbour at default zoom. */
+  function pickRow(tr){
+    var ev = DATA.outbreaks.filter(function(x){ return x.id === tr.getAttribute('data-id'); })[0];
+    if(!ev) return;
+    closeDialog('tableview');
+    select(ev);
+  }
+  Array.prototype.forEach.call(tblEl.querySelectorAll('tr.t-row'), function(tr){
+    tr.onclick = function(){ pickRow(tr); };
+    tr.onkeydown = function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pickRow(tr); }
+    };
+  });
+  document.getElementById('tsub').textContent =
+    rows.length + ' of ' + DATA.outbreaks.length + ' events · data as of ' + DATA.updated +
+    ' · exactly what the map is showing, with every filter applied.';
+  openDialog('tableview');
+}
+
+/* ---------- dialogs ---------- *
+ * Both overlays sit above the map, so they need to behave like dialogs: focus moves in, Escape
+ * closes, and focus returns to whatever opened them. Without this a keyboard user opens the
+ * table and is left tabbing through the map behind it. */
+var dlgReturn = null;
+function openDialog(id){
+  dlgReturn = document.activeElement;
+  var el = document.getElementById(id);
+  el.classList.add('open');
+  var first = el.querySelector('button');
+  if(first) first.focus();
+}
+function closeDialog(id){
+  document.getElementById(id).classList.remove('open');
+  if(dlgReturn && document.contains(dlgReturn)) dlgReturn.focus();
+  dlgReturn = null;
+}
+document.addEventListener('keydown', function(ev){
+  if(ev.key !== 'Escape') return;
+  ['tableview','papersview'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el && el.classList.contains('open')) closeDialog(id);
+  });
+});
+
+/* ---------- live data ---------- */
+function setLiveStatus(mode, updated, note, asof){
+  var el = document.getElementById('asof-txt');
+  var wrap = el.parentNode;
+  /* `updated` is when the refresh job last looked; `asof` is how current the
+     figures themselves are. They are not the same thing and the chip must not
+     imply they are — outbreak counts routinely lag the check by a week. */
+  var on = asof || DATA.asof;
+  if(mode === 'live'){
+    wrap.classList.add('live');
+    el.textContent = 'Live · outbreak data to ' + (on || '—') +
+                     ' · checked ' + (updated || DATA.updated);
+    wrap.title = 'Reading the live dataset, which updates without the page being republished. ' +
+                 '"Checked" is when the refresh last ran; "data to" is how current the counts are.' +
+                 (note ? '\nSources: ' + note : '');
+  } else {
+    wrap.classList.remove('live');
+    el.textContent = 'Snapshot · outbreak data to ' + (on || DATA.updated);
+    wrap.title = 'Showing the dataset bundled with the page. Sign in to read live updates.';
+  }
+}
+
+function applyLive(rows){
+  if(!rows || !rows.length) return;
+  var byId = new Map();
+  DATA.outbreaks.forEach(function(e){ byId.set(e.id, e); });
+  var changed = 0;
+  rows.forEach(function(r){
+    if(!r || !r.id) return;
+    if(byId.has(r.id)){
+      var cur = byId.get(r.id);
+      Object.keys(r).forEach(function(k){ cur[k] = r[k]; });
+    } else {
+      DATA.outbreaks.push(r); byId.set(r.id, r);
+    }
+    changed++;
+  });
+  if(changed){
+    var newMax = Math.max(YMAX, d3.max(DATA.outbreaks, yearOf) || YMAX);
+    if(newMax > YMAX){
+      /* live data runs past the end of the timeline: extend it, carrying the
+         window's end along if it was already pinned there */
+      var wasAtEnd = (state.to >= YMAX);
+      YMAX = newMax;
+      if(wasAtEnd) state.to = YMAX;
+      buildTimeline();
+      return;
+    }
+    drawEvents();
+  }
+}
+
+function initLive(){
+  setLiveStatus('bundled');
+  if(typeof window.claude === 'undefined' || !window.claude || !window.claude.use) return;
+
+  var settled = false;
+  var timer = setTimeout(function(){ if(!settled) setLiveStatus('bundled'); }, 10000);
+
+  Promise.resolve(window.claude.use('db')).then(function(db){
+    settled = true; clearTimeout(timer);
+    if(!db) { setLiveStatus('bundled'); return; }
+    try{
+      db.collection('events').onSnapshot(function(snap){
+        var rows = [];
+        snap.docs.forEach(function(doc){
+          var v = doc.data();
+          if(v) rows.push(v);
+        });
+        applyLive(rows);
+      }, function(){ setLiveStatus('bundled'); });
+
+      db.doc('meta/status').onSnapshot(function(snap){
+        if(snap && snap.exists){
+          var v = snap.data() || {};
+          setLiveStatus('live', v.updated, v.note, v.asof);
+        }
+      }, function(){});
+
+      /* recent sightings: one document per species */
+      db.collection('sightings').onSnapshot(function(snap){
+        var next = [], totals = {};
+        snap.docs.forEach(function(doc){
+          var v = doc.data(); if(!v || !v.pts) return;
+          totals[v.sp] = v.total || v.pts.length;
+          v.pts.forEach(function(p){
+            next.push({ sp:v.sp, lat:p[0], lon:p[1], date:p[2], cc:p[3] });
+          });
+        });
+        if(next.length){
+          DATA.sightings = next;
+          if(DATA.sightingMeta) DATA.sightingMeta.totals = totals;
+          buildSightControls();
+          drawSightings();
+        }
+      }, function(){});
+
+      /* recent publications */
+      db.doc('layers/papers').onSnapshot(function(snap){
+        if(snap && snap.exists){
+          var v = snap.data() || {};
+          if(v.items && v.items.length){
+            DATA.papers = v.items;
+            if(v.updated){ DATA.paperMeta = DATA.paperMeta || {}; DATA.paperMeta.updated = v.updated; }
+          }
+        }
+      }, function(){});
+    }catch(e){ setLiveStatus('bundled'); }
+  }).catch(function(){
+    settled = true; clearTimeout(timer); setLiveStatus('bundled');
+  });
+}
+
+/* ---------- init ---------- */
+Promise.all([
+  fetch('countries.json').then(function(r){return r.json();}),
+  fetch('data.json').then(function(r){return r.json();})
+]).then(function(res){
+  GEO = res[0]; DATA = res[1];
+  GEO.features.forEach(function(f){ byName.set(f.properties.name, f); });
+
+  document.getElementById('asof-txt').textContent = 'Data as of ' + DATA.updated;
+
+  setupSvg();
+
+  zoom = d3.zoom().scaleExtent([1,14])
+    .on('start', function(){ svg.classed('drag',true); hideTip(); })
+    .on('zoom', function(ev){
+      gRoot.attr('transform', ev.transform);
+      curK = ev.transform.k;
+      gRoot.selectAll('.mk, .ring').attr('vector-effect','non-scaling-stroke');
+      var k = ev.transform.k;
+      gEvt.selectAll('g.evt').attr('transform', function(d){
+        var p = projection([d.lon,d.lat]);
+        return p ? 'translate('+p[0]+','+p[1]+') scale('+(1/Math.pow(k,0.55))+')' : 'translate(-9999,-9999)';
+      });
+      drawLabels(DATA.outbreaks.filter(visible));
+      drawMigArrows();
+      gSight.selectAll('circle.sight').attr('r', SIGHT_R / Math.pow(Math.max(1,k), 0.55));
+    })
+    .on('end', function(){ svg.classed('drag',false); });
+
+  svg.call(zoom).on('click', deselect);
+  svg.on('dblclick.zoom', null);
+
+  resize();
+  buildControls();
+  seasonSummary();
+  watchSummary();
+  surveillanceSummary();
+  buildTimeline();
+  initLive();
+
+  window.addEventListener('resize', (function(){
+    var t; return function(){ clearTimeout(t); t=setTimeout(resize,180); };
+  })());
+}).catch(function(err){
+  document.getElementById('main').innerHTML =
+    '<div style="padding:40px;color:#93a4b1">Could not load map data: '+err.message+'</div>';
+});
+
+})();
+</script>
+</body>
+</html>
