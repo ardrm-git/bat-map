@@ -411,61 +411,61 @@ const EB = 'CDC Ebola outbreak history';
  * columns both sum exactly to the national totals, so the split adds detail without
  * inventing anything. Do not re-merge these into one event. */
 ev({id:'ebo-cd-2026-ituri', label:'Ituri', g:'ebo', p:'Bundibugyo virus', place:'Ituri province', country:'Dem. Rep. Congo',
-    lat:1.5581, lon:30.2458, cases:8491, deaths:4032,
+    lat:1.5581, lon:30.2458, cases:8647, deaths:4137,
     start:'2026-05', end:null, type:'human', active:true,
     route:'Unknown index exposure, then sustained person-to-person',
     host:'Suspected bat reservoir, not confirmed',
-    note:'The origin and by far the worst-hit province. Thought to have begun in Mongbwalu. Part of the Bundibugyo virus epidemic declared on 15 May 2026 and made a public health emergency of international concern by WHO on 17 May 2026 — already the largest Bundibugyo outbreak ever recorded, by two orders of magnitude. This is the province-wide total as of 8 December 2026, plotted at the provincial capital (Bunia); 28 of 36 health zones in the province have reported cases. ECDC notes DRC\'s figures are under continuous review and that true numbers are likely higher given gaps in surveillance and contact tracing.',
-    src:'ECDC public health event update, 10 Dec 2026 (DRC data to 8 Dec); province figures sum exactly to the national total'});
+    note:'The origin and by far the worst-hit province. Thought to have begun in Mongbwalu. Part of the Bundibugyo virus epidemic declared on 15 May 2026 and made a public health emergency of international concern by WHO on 17 May 2026 — already the largest Bundibugyo outbreak ever recorded, by two orders of magnitude. This is the province-wide total as of 15 December 2026, plotted at the provincial capital (Bunia); 28 of 36 health zones in the province have reported cases. ECDC notes DRC\'s figures are under continuous review and that true numbers are likely higher given gaps in surveillance and contact tracing.',
+    src:'ECDC public health event update, 17 Dec 2026 (DRC data to 16 Dec, deaths to 15 Dec), matching WHO Disease Outbreak News 2026-DON636, 18 Dec 2026 (data to 15 Dec); province figures sum exactly to the national totals of 13,392 cases and 6,710 deaths'});
 ev({id:'ebo-cd-2026-nkivu', label:'Nord-Kivu', g:'ebo', p:'Bundibugyo virus', place:'Nord-Kivu province', country:'Dem. Rep. Congo',
-    lat:-1.6794, lon:29.2228, cases:3716, deaths:2116,
+    lat:-1.6794, lon:29.2228, cases:3982, deaths:2273,
     start:'2026-05', end:null, type:'human', active:true,
     route:'Unknown index exposure, then sustained person-to-person',
     host:'Suspected bat reservoir, not confirmed',
-    note:'Beni, in the north of the province near the Ituri border, is one of the two health zones driving recent transmission. Part of the Bundibugyo virus epidemic declared on 15 May 2026 and made a public health emergency of international concern by WHO on 17 May 2026 — already the largest Bundibugyo outbreak ever recorded, by two orders of magnitude. This is the province-wide total as of 8 December 2026, plotted at the provincial capital (Goma); 18 of 34 health zones in the province have reported cases. ECDC notes DRC\'s figures are under continuous review and that true numbers are likely higher given gaps in surveillance and contact tracing.',
-    src:'ECDC public health event update, 10 Dec 2026 (DRC data to 8 Dec); province figures sum exactly to the national total'});
+    note:'Beni, in the north of the province near the Ituri border, is one of the two health zones driving recent transmission. Part of the Bundibugyo virus epidemic declared on 15 May 2026 and made a public health emergency of international concern by WHO on 17 May 2026 — already the largest Bundibugyo outbreak ever recorded, by two orders of magnitude. This is the province-wide total as of 15 December 2026, plotted at the provincial capital (Goma); 18 of 34 health zones in the province have reported cases. ECDC notes DRC\'s figures are under continuous review and that true numbers are likely higher given gaps in surveillance and contact tracing.',
+    src:'ECDC public health event update, 17 Dec 2026 (DRC data to 16 Dec, deaths to 15 Dec), matching WHO Disease Outbreak News 2026-DON636, 18 Dec 2026 (data to 15 Dec); province figures sum exactly to the national totals of 13,392 cases and 6,710 deaths'});
 ev({id:'ebo-cd-2026-hauele', label:'Haut-Uélé', g:'ebo', p:'Bundibugyo virus', place:'Haut-Uélé province', country:'Dem. Rep. Congo',
-    lat:2.7739, lon:27.616, cases:601, deaths:252,
+    lat:2.7739, lon:27.616, cases:613, deaths:254,
     start:'2026-05', end:null, type:'human', active:true,
     route:'Unknown index exposure, then sustained person-to-person',
     host:'Suspected bat reservoir, not confirmed',
-    note:'Part of the Bundibugyo virus epidemic declared on 15 May 2026 and made a public health emergency of international concern by WHO on 17 May 2026 — already the largest Bundibugyo outbreak ever recorded, by two orders of magnitude. This is the province-wide total as of 8 December 2026, plotted at the provincial capital (Isiro); 8 of 13 health zones in the province have reported cases. ECDC notes DRC\'s figures are under continuous review and that true numbers are likely higher given gaps in surveillance and contact tracing.',
-    src:'ECDC public health event update, 10 Dec 2026 (DRC data to 8 Dec); province figures sum exactly to the national total'});
+    note:'Part of the Bundibugyo virus epidemic declared on 15 May 2026 and made a public health emergency of international concern by WHO on 17 May 2026 — already the largest Bundibugyo outbreak ever recorded, by two orders of magnitude. This is the province-wide total as of 15 December 2026, plotted at the provincial capital (Isiro); 8 of 13 health zones in the province have reported cases. ECDC notes DRC\'s figures are under continuous review and that true numbers are likely higher given gaps in surveillance and contact tracing.',
+    src:'ECDC public health event update, 17 Dec 2026 (DRC data to 16 Dec, deaths to 15 Dec), matching WHO Disease Outbreak News 2026-DON636, 18 Dec 2026 (data to 15 Dec); province figures sum exactly to the national totals of 13,392 cases and 6,710 deaths'});
 ev({id:'ebo-cd-2026-tshopo', label:'Tshopo', g:'ebo', p:'Bundibugyo virus', place:'Tshopo province', country:'Dem. Rep. Congo',
-    lat:0.5153, lon:25.1911, cases:120, deaths:38,
+    lat:0.5153, lon:25.1911, cases:121, deaths:38,
     start:'2026-05', end:null, type:'human', active:true,
     route:'Unknown index exposure, then sustained person-to-person',
     host:'Suspected bat reservoir, not confirmed',
-    note:'Part of the Bundibugyo virus epidemic declared on 15 May 2026 and made a public health emergency of international concern by WHO on 17 May 2026 — already the largest Bundibugyo outbreak ever recorded, by two orders of magnitude. This is the province-wide total as of 8 December 2026, plotted at the provincial capital (Kisangani); 7 of 23 health zones in the province have reported cases. ECDC notes DRC\'s figures are under continuous review and that true numbers are likely higher given gaps in surveillance and contact tracing.',
-    src:'ECDC public health event update, 10 Dec 2026 (DRC data to 8 Dec); province figures sum exactly to the national total'});
+    note:'Part of the Bundibugyo virus epidemic declared on 15 May 2026 and made a public health emergency of international concern by WHO on 17 May 2026 — already the largest Bundibugyo outbreak ever recorded, by two orders of magnitude. This is the province-wide total as of 15 December 2026, plotted at the provincial capital (Kisangani); 7 of 23 health zones in the province have reported cases. ECDC notes DRC\'s figures are under continuous review and that true numbers are likely higher given gaps in surveillance and contact tracing.',
+    src:'ECDC public health event update, 17 Dec 2026 (DRC data to 16 Dec, deaths to 15 Dec), matching WHO Disease Outbreak News 2026-DON636, 18 Dec 2026 (data to 15 Dec); province figures sum exactly to the national totals of 13,392 cases and 6,710 deaths'});
 ev({id:'ebo-cd-2026-basuele', label:'Bas-Uélé', g:'ebo', p:'Bundibugyo virus', place:'Bas-Uélé province', country:'Dem. Rep. Congo',
     lat:2.7889, lon:24.7374, cases:13, deaths:4,
     start:'2026-05', end:null, type:'human', active:true,
     route:'Unknown index exposure, then sustained person-to-person',
     host:'Suspected bat reservoir, not confirmed',
-    note:'Part of the Bundibugyo virus epidemic declared on 15 May 2026 and made a public health emergency of international concern by WHO on 17 May 2026 — already the largest Bundibugyo outbreak ever recorded, by two orders of magnitude. This is the province-wide total as of 8 December 2026, plotted at the provincial capital (Buta); 4 of 11 health zones in the province have reported cases. ECDC notes DRC\'s figures are under continuous review and that true numbers are likely higher given gaps in surveillance and contact tracing.',
-    src:'ECDC public health event update, 10 Dec 2026 (DRC data to 8 Dec); province figures sum exactly to the national total'});
+    note:'Part of the Bundibugyo virus epidemic declared on 15 May 2026 and made a public health emergency of international concern by WHO on 17 May 2026 — already the largest Bundibugyo outbreak ever recorded, by two orders of magnitude. This is the province-wide total as of 15 December 2026, plotted at the provincial capital (Buta); 4 of 11 health zones in the province have reported cases. ECDC notes DRC\'s figures are under continuous review and that true numbers are likely higher given gaps in surveillance and contact tracing.',
+    src:'ECDC public health event update, 17 Dec 2026 (DRC data to 16 Dec, deaths to 15 Dec), matching WHO Disease Outbreak News 2026-DON636, 18 Dec 2026 (data to 15 Dec); province figures sum exactly to the national totals of 13,392 cases and 6,710 deaths'});
 ev({id:'ebo-cd-2026-nubangi', label:'Nord-Ubangi', g:'ebo', p:'Bundibugyo virus', place:'Nord-Ubangi province', country:'Dem. Rep. Congo',
-    lat:4.2833, lon:21.0167, cases:10, deaths:1,
+    lat:4.2833, lon:21.0167, cases:11, deaths:2,
     start:'2026-05', end:null, type:'human', active:true,
     route:'Unknown index exposure, then sustained person-to-person',
     host:'Suspected bat reservoir, not confirmed',
-    note:'Part of the Bundibugyo virus epidemic declared on 15 May 2026 and made a public health emergency of international concern by WHO on 17 May 2026 — already the largest Bundibugyo outbreak ever recorded, by two orders of magnitude. This is the province-wide total as of 8 December 2026, plotted at the provincial capital (Gbadolite); 2 of 11 health zones in the province have reported cases. ECDC notes DRC\'s figures are under continuous review and that true numbers are likely higher given gaps in surveillance and contact tracing.',
-    src:'ECDC public health event update, 10 Dec 2026 (DRC data to 8 Dec); province figures sum exactly to the national total'});
+    note:'Part of the Bundibugyo virus epidemic declared on 15 May 2026 and made a public health emergency of international concern by WHO on 17 May 2026 — already the largest Bundibugyo outbreak ever recorded, by two orders of magnitude. This is the province-wide total as of 15 December 2026, plotted at the provincial capital (Gbadolite); 2 of 11 health zones in the province have reported cases. ECDC notes DRC\'s figures are under continuous review and that true numbers are likely higher given gaps in surveillance and contact tracing.',
+    src:'ECDC public health event update, 17 Dec 2026 (DRC data to 16 Dec, deaths to 15 Dec), matching WHO Disease Outbreak News 2026-DON636, 18 Dec 2026 (data to 15 Dec); province figures sum exactly to the national totals of 13,392 cases and 6,710 deaths'});
 ev({id:'ebo-cd-2026-skivu', label:'Sud-Kivu', g:'ebo', p:'Bundibugyo virus', place:'Sud-Kivu province', country:'Dem. Rep. Congo',
     lat:-2.5083, lon:28.8475, cases:3, deaths:1,
     start:'2026-05', end:null, type:'human', active:true,
     route:'Unknown index exposure, then sustained person-to-person',
     host:'Suspected bat reservoir, not confirmed',
-    note:'Part of the Bundibugyo virus epidemic declared on 15 May 2026 and made a public health emergency of international concern by WHO on 17 May 2026 — already the largest Bundibugyo outbreak ever recorded, by two orders of magnitude. This is the province-wide total as of 8 December 2026, plotted at the provincial capital (Bukavu); 1 of 34 health zones in the province have reported cases. ECDC notes DRC\'s figures are under continuous review and that true numbers are likely higher given gaps in surveillance and contact tracing.',
-    src:'ECDC public health event update, 10 Dec 2026 (DRC data to 8 Dec); province figures sum exactly to the national total'});
+    note:'Part of the Bundibugyo virus epidemic declared on 15 May 2026 and made a public health emergency of international concern by WHO on 17 May 2026 — already the largest Bundibugyo outbreak ever recorded, by two orders of magnitude. This is the province-wide total as of 15 December 2026, plotted at the provincial capital (Bukavu); 1 of 34 health zones in the province have reported cases. ECDC notes DRC\'s figures are under continuous review and that true numbers are likely higher given gaps in surveillance and contact tracing.',
+    src:'ECDC public health event update, 17 Dec 2026 (DRC data to 16 Dec, deaths to 15 Dec), matching WHO Disease Outbreak News 2026-DON636, 18 Dec 2026 (data to 15 Dec); province figures sum exactly to the national totals of 13,392 cases and 6,710 deaths'});
 ev({id:'ebo-cd-2026-subangi', label:'Sud-Ubangi', g:'ebo', p:'Bundibugyo virus', place:'Sud-Ubangi province', country:'Dem. Rep. Congo',
     lat:3.2534, lon:19.772, cases:2, deaths:1,
     start:'2026-05', end:null, type:'human', active:true,
     route:'Unknown index exposure, then sustained person-to-person',
     host:'Suspected bat reservoir, not confirmed',
-    note:'Part of the Bundibugyo virus epidemic declared on 15 May 2026 and made a public health emergency of international concern by WHO on 17 May 2026 — already the largest Bundibugyo outbreak ever recorded, by two orders of magnitude. This is the province-wide total as of 8 December 2026, plotted at the provincial capital (Gemena); 1 of 16 health zones in the province have reported cases. ECDC notes DRC\'s figures are under continuous review and that true numbers are likely higher given gaps in surveillance and contact tracing.',
-    src:'ECDC public health event update, 10 Dec 2026 (DRC data to 8 Dec); province figures sum exactly to the national total'});
+    note:'Part of the Bundibugyo virus epidemic declared on 15 May 2026 and made a public health emergency of international concern by WHO on 17 May 2026 — already the largest Bundibugyo outbreak ever recorded, by two orders of magnitude. This is the province-wide total as of 15 December 2026, plotted at the provincial capital (Gemena); 1 of 16 health zones in the province have reported cases. ECDC notes DRC\'s figures are under continuous review and that true numbers are likely higher given gaps in surveillance and contact tracing.',
+    src:'ECDC public health event update, 17 Dec 2026 (DRC data to 16 Dec, deaths to 15 Dec), matching WHO Disease Outbreak News 2026-DON636, 18 Dec 2026 (data to 15 Dec); province figures sum exactly to the national totals of 13,392 cases and 6,710 deaths'});
 ev({id:'ebo-ug-2026', g:'ebo', p:'Bundibugyo virus', place:'Kampala and Ntoroko District', country:'Uganda',
     lat:0.31, lon:32.58, cases:20, deaths:2, start:'2026-05', end:'2026-08', type:'human', active:false,
     route:'Imported from DRC, then local transmission', host:'Suspected bat reservoir',
@@ -474,8 +474,8 @@ ev({id:'ebo-ug-2026', g:'ebo', p:'Bundibugyo virus', place:'Kampala and Ntoroko 
 ev({id:'ebo-ke-2026', g:'ebo', p:'Bundibugyo virus', place:'Nairobi cluster (imported via Uganda)', country:'Kenya',
     lat:-1.29, lon:36.82, cases:9, deaths:2, start:'2026-11', end:null, type:'human', active:true,
     route:'Imported case from DRC via Uganda, then local transmission', host:'Suspected bat reservoir',
-    note:'An imported cluster traced to the DRC epidemic through Uganda, with onward transmission in Nairobi: nine cases and two deaths. The remaining seven cases recovered and were discharged between 3 and 11 November, and every identified contact had completed 21-day quarantine by 11 November, so no transmission has been recorded since. No end-of-outbreak declaration had been made as of ECDC’s 10 December update, which is why this still shows as open.',
-    src:'ECDC, 10 Dec 2026'});
+    note:'An imported cluster traced to the DRC epidemic through Uganda, with onward transmission in Nairobi: nine cases and two deaths. The remaining seven cases recovered and were discharged between 3 and 11 November, and every identified contact had completed 21-day quarantine by 11 November, so no transmission has been recorded since. No end-of-outbreak declaration had been made as of ECDC’s 17 December update, which is why this still shows as open. WHO’s 18 December Disease Outbreak News dates the 42-day countdown from 12 November and says Kenya would be declared free of Ebola on 23 December if no new case appeared, and Kenyan press on 22 December reported the announcement as due the next day; no declaration had been found in an official source by 25 December.',
+    src:'ECDC, 10 and 17 Dec 2026; WHO Disease Outbreak News 2026-DON636, 18 Dec 2026 (countdown from 12 Nov, expected end 23 Dec); The Standard (Kenya), 22 Dec 2026, as reported'});
 /* Start month corrected 17 Dec 2026: this said 2026-11, but ECDC's 27 October update reports the
  * case confirmed on 20 October, nine days after the patient first sought care in Abuja. The 10 Dec
  * page, which was this record's only source, carries the end of the outbreak and not its beginning. */
