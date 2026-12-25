@@ -1,0 +1,53 @@
+name: Check map data
+
+# Runs on every pull request, and on main after a merge. A red check means the change
+# must not be merged until it is fixed.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install test tools (D3 and Playwright)
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: data.json is exactly what build/build-data.js generates
+        run: |
+          BATMAP_OUT="$RUNNER_TEMP/fresh.json" node build/build-data.js
+          node build/check-built.js "$RUNNER_TEMP/fresh.json"
+
+      - name: Structural audit of every event and bat layer
+        run: |
+          node build/audit.js | tee "$RUNNER_TEMP/audit.txt"
+          grep -q "STRUCTURAL AUDIT: all clean" "$RUNNER_TEMP/audit.txt"
+
+      - name: No markdown in event notes
+        run: |
+          n=$(grep -o '\*\*' data.json | wc -l)
+          echo "markdown bold markers in data.json: $n"
+          test "$n" -eq 0
+
+      - name: Browser tests (season, watchlist, surveillance, stale-data guards)
+        run: |
+          python3 -m http.server 8977 >/dev/null 2>&1 &
+          sleep 2
+          for t in seasontest staletest survtest watchtest; do
+            echo "::group::$t"
+            node "tests/$t.js"
+            echo "::endgroup::"
+          done
