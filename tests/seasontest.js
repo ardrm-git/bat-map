@@ -86,7 +86,22 @@ const DJ = JSON.parse(fs.readFileSync(require('path').join(__dirname,'..','data.
                                             && !/December/.test(r.sub) && !/May/.test(r.sub)
                                             && /different virus on a different continent/.test(r.sub)
                                             && /Hendra virus/.test(r.sub)],
-    ['lys-ng-1968', 'lyssa untested',    r => /Not tested here/.test(r.head) && /Fewer than 8/.test(r.sub)],
+    /* A pooled row that mixes viruses must say so and name them. Without this the lyssavirus and
+       filovirus groups hand a reader a figure labelled with a group name, computed over four or
+       five viruses on different continents, with nothing to show that their own virus is one
+       line of it. The Marburg group pools one virus, so it must NOT grow the sentence. */
+    ['lys-gb-2002', 'pooled row names its viruses',
+                                         r => /every outbreak of Bat lyssaviruses on the map pooled/.test(r.sub)
+                                            && /Australian bat lyssavirus, Duvenhage virus, European bat lyssavirus 2 and Irkut virus/.test(r.sub)
+                                            && /not for European bat lyssavirus 2 on its own/.test(r.sub)],
+    ['mbg-de-1967', 'single-virus pool says nothing extra',
+                                         r => /every outbreak of Marburg virus on the map pooled/.test(r.sub)
+                                            && !/Those are/.test(r.sub)
+                                            && !/for the group and not for/.test(r.sub)],
+    ['lys-ng-1968', 'lyssa untested',    r => /Not tested here/.test(r.head) && /Fewer than 8/.test(r.sub)
+                                            && /Mokola virus/.test(r.sub) && r.band===0
+                                            && /built from other viruses/.test(r.sub)
+                                            && !/pooled here/.test(r.sub)],
     ['niv-bd-res',  'reservoir: no block', r => r.none === true]
   ];
   for (const [id,label,ok] of cases){

@@ -882,6 +882,51 @@ ev({id:'lys-au-res', g:'lys', p:'Australian bat lyssavirus (in bats)', place:'Ea
     note:'The virus was found in 1996 in a juvenile flying fox with neurological signs, during the fieldwork that was chasing Hendra. Four flying-fox species and one insectivorous species have since tested positive, and the two variants they carry are different enough that a case can usually be traced to one group or the other. Prevalence is estimated at under 1% in healthy bats and higher in bats that are sick, injured or orphaned, which is the opposite of reassuring: the bats a person is most likely to pick up are the ones most likely to be infected. Australian health advice is to treat any bat in the country as potentially infected.',
     src:'Halpin et al. 1999, Vet Microbiol 68(1\u20132):83\u20137 (PMID 10501164); Australian CDC, Australian bat lyssavirus'});
 
+/* =========================== EUROPE'S BAT LYSSAVIRUSES ===========================
+ * Europe is the one region on this map where the bats have been watched properly for decades,
+ * and it is the strongest case for the map being global at all: more than 1,100 rabid bats found
+ * over forty years, and five countries holding over 90% of them. That is not where the virus is.
+ * It is where the looking is. The Europe-wide tally is carried by one context record rather than
+ * split into fifteen invented country rows, because the bulletin that reports it does not break
+ * the figure down and this map does not manufacture detail its sources do not have.
+ * The two bat species that carry these viruses -- Eptesicus serotinus and Myotis daubentonii --
+ * are deliberately NOT added to the species layer here. Adding their forty-odd range countries
+ * without sweeping Europe's lyssavirus surveillance in the same pass would print "no published
+ * survey found" across the best-surveyed bat region on earth. Ranges and sweep go together. */
+ev({id:'lys-ua-1977', g:'lys', p:'European bat lyssavirus 1', place:'Ukraine (the source names no town)',
+    country:'Ukraine', lat:49.00, lon:32.00, cases:1, deaths:1, start:'1977-01', end:'1977-12',
+    type:'human', route:'Bat bite', host:'Eptesicus serotinus and other insectivorous bats',
+    note:'The first human case of a European bat lyssavirus known anywhere, and for eight years the only one. The reference-laboratory bulletin that records it names the year and the country and nothing else, so this marker is a country-level placement and should be read as "somewhere in Ukraine". A fifth European case, also Ukrainian, has been reported but was never laboratory-confirmed and is not plotted. Four confirmed human cases in fifty years, against more than 1,100 infected bats found in the same period, is the shape of this risk: the virus is widespread in the bats and almost never reaches a person.',
+    src:'Friedrich-Loeffler-Institut, Rabies Bulletin Europe, bat rabies in Europe (https://rbe.fli.de/node/82)'});
+ev({id:'lys-ru-1985', g:'lys', p:'European bat lyssavirus 1', place:'European Russia (the source names no town)',
+    country:'Russia', lat:51.50, lon:39.00, cases:1, deaths:1, start:'1985-01', end:'1985-12',
+    type:'human', route:'Bat bite', host:'Eptesicus serotinus and other insectivorous bats',
+    note:'The second human case, fatal, in the same year as the Finnish one. The source gives the country and the year only; the dot is placed in European Russia because this is a European bat lyssavirus and the bulletin reporting it covers Europe, and it should be read as a regional placement rather than a site. Russia also holds two unrelated bat lyssaviruses on this map, West Caucasian bat virus and Irkut virus, which are Caucasian and Siberian respectively and are not among the six species circulating in European bats.',
+    src:'Friedrich-Loeffler-Institut, Rabies Bulletin Europe, bat rabies in Europe (https://rbe.fli.de/node/82)'});
+ev({id:'lys-fi-1985', g:'lys', p:'European bat lyssavirus 2', place:'Finland (the source names no town)',
+    country:'Finland', lat:62.00, lon:26.00, cases:1, deaths:1, start:'1985-01', end:'1985-12',
+    type:'human', route:'Bat bite', host:'Myotis daubentonii and M. dasycneme',
+    note:'A Swiss bat biologist with a history of multiple bat bites died in Finland, and the virus recovered from him was the first isolation of European bat lyssavirus 2 anywhere -- the human case came before the virus was known. The country of exposure is not stated by the source, which lists the case under Finland; a biologist who had been bitten repeatedly could have been infected elsewhere, and this map does not guess which bite it was. Only about twenty bat cases of this virus have ever been found in Europe, against several hundred of European bat lyssavirus 1, and yet it accounts for two of the four human cases.',
+    src:'Friedrich-Loeffler-Institut, Rabies Bulletin Europe (https://rbe.fli.de/node/82); case count by virus from Smith et al. 2011, Epidemiol Infect 139(10):1463\u20139 (PMID 21205436)'});
+ev({id:'lys-gb-2002', g:'lys', p:'European bat lyssavirus 2', place:'Angus, Scotland; admitted at Ninewells Hospital, Dundee',
+    country:'United Kingdom', lat:56.46, lon:-2.97, cases:1, deaths:1, start:'2002-11', end:'2002-11',
+    type:'human', route:'Bat bite', host:'Myotis daubentonii',
+    note:'A 55-year-old bat conservationist was admitted on 11 November 2002 with five days of pain and pins and needles in his left arm, which became weakness and then an encephalitis with cerebellar signs, and he died. He had never been vaccinated against rabies and had no post-exposure treatment. European bat lyssavirus 2a was found in his saliva while he was alive and confirmed after death in cerebellum, medulla and hippocampus. It was only the second confirmed human infection with this virus anywhere, seventeen years after the Finnish one, and the first indigenous rabies death in the United Kingdom for a century. Britain has never found European bat lyssavirus 1 in its bats at all -- only this one, at about one case a year.',
+    src:'Fooks et al. 2003, J Med Virol 71(2):281\u20139 (PMID 12938204); Smith et al. 2011, Epidemiol Infect 139(10):1463\u20139 (PMID 21205436)'});
+ev({id:'lys-gb-eblv2', g:'lys', p:'European bat lyssavirus 2 (in bats)',
+    place:'Great Britain, through passive surveillance', country:'United Kingdom',
+    lat:53.50, lon:-2.20, cases:null, deaths:null, start:'1996-01', end:'2010-12',
+    type:'reservoir', route:null, host:'Myotis daubentonii; also M. dasycneme elsewhere in Europe',
+    note:'Britain finds about one rabid bat a year, and it is always this virus: Daubenton\u2019s bats carry European bat lyssavirus 2, and no British bat has ever been found with European bat lyssavirus 1, the virus responsible for most of Europe\u2019s cases. The explanation offered for that is genetic. British Daubenton\u2019s bats show little population structure, consistent with regular movement and immigration from the Continent, while British serotine bats -- the hosts of European bat lyssavirus 1 -- are much more structured, as though the Channel were a real barrier for them. These records come from passive surveillance, which means bats that were found dead or behaving oddly and then tested, so the rate reflects both the virus and how many bats get submitted.',
+    src:'Smith et al. 2011, Epidemiol Infect 139(10):1463\u20139 (PMID 21205436)'});
+ev({id:'lys-eu-bats', g:'lys', p:'European bat lyssaviruses (surveillance context)',
+    place:'Europe-wide tally, plotted at the EU reference laboratory on the Isle of Riems',
+    country:'Germany', lat:54.18, lon:13.42, cases:null, deaths:null,
+    start:'1985-01', end:'2025-12', type:'context', route:null,
+    host:'Eptesicus serotinus, Myotis daubentonii, M. dasycneme, M. nattereri, Miniopterus schreibersii',
+    note:'More than 1,100 rabid bats have been found in Europe over four decades, and six lyssavirus species circulate in them: European bat lyssavirus 1, which causes most of the cases and lives in serotine bats; European bat lyssavirus 2, in Daubenton\u2019s and pond bats; Bokeloh bat lyssavirus; West Caucasian bat virus; Lleida bat lyssavirus; and the tentative Kotalahti bat lyssavirus. Cases are recorded in fifteen countries, but five of them -- Denmark, the Netherlands, Germany, France and Poland -- account for over 90%, with sporadic cases in Spain, Switzerland, Great Britain, Czechia, Slovakia, Hungary, Ukraine, Russia, Norway and Finland. That concentration is the thing to read carefully, and the reference laboratory says so itself: surveillance across Europe is uneven, so bat rabies probably occurs right across the continent and the five countries at the top of the table are the five that look hardest. This map carries the figure as one record because the bulletin reports it as one figure and does not break the 1,100 down by country; inventing that breakdown would be inventing data.',
+    src:'Friedrich-Loeffler-Institut, Rabies Bulletin Europe, bat rabies in Europe (https://rbe.fli.de/node/82); host species and the EBLV-1/EBLV-2 split from Smith et al. 2011, Epidemiol Infect 139(10):1463\u20139 (PMID 21205436)'});
+
 /* ========================= OTHER BAT-BORNE VIRUSES ========================= */
 /* Menangle is a rubulavirus, not a henipavirus, so it sits in the other-viruses group beside the
  * African henipaviruses and Issyk-Kul rather than with Nipah and Hendra. */

@@ -1577,20 +1577,49 @@ function seasonBlock(d){
      window as though it were Hendra's. A pooled window is offered only where the reader's own
      virus is one of those supplying the signal. The surveillance layer learned the same lesson
      in December and is keyed by virus for the same reason. */
-  if (pooled && r.seasonal && r.fromViruses && r.fromViruses.length &&
-      r.fromViruses.indexOf(svVirusOf(d)) < 0){
+  var ownVirus = svVirusOf(d);
+  var andList = function(a){
+    return a.length < 2 ? a.join('') :
+           a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  };
+  var untested = function(tail){
     return '<div class="d-season"><div class="lab">Spillover season</div>'+
       '<div class="win none">Not tested here</div>'+
-      '<div class="sub">Fewer than '+S.minN+' dated outbreaks of '+esc(svVirusOf(d))+' are '+
-      'recorded for '+esc(d.country)+', so there is no month pattern to test. The map-wide '+
-      'pattern for this group is '+r.fromViruses.map(esc).join(' and ')+'\u2019s and is not '+
-      'shown here, because it is a different virus on a different continent.</div></div>';
+      '<div class="sub">Fewer than '+S.minN+' dated outbreaks of '+esc(ownVirus)+' are '+
+      'recorded for '+esc(d.country)+', so there is no month pattern to test. '+tail+
+      '</div></div>';
+  };
+  /* The reader's virus contributed nothing to this pooled row at all, so the row is not about
+     their virus in any sense -- not its window, not its arithmetic, not even its "no signal".
+     The lyssavirus group is where this bites: its map-wide row pools Australian bat lyssavirus,
+     Duvenhage, Irkut and a European bat lyssavirus across four continents, and printing "the 8
+     dated outbreaks pooled here show no pattern" under a Nigerian Mokola case states a negative
+     computed on five other viruses. The filovirus group has the same shape. */
+  if (pooled && r.viruses && r.viruses.length && r.viruses.indexOf(ownVirus) < 0){
+    return untested('The map-wide figure for this group is built from other viruses \u2014 '+
+      andList(r.viruses.map(esc))+' \u2014 and is not shown here, because none of them is '+
+      'this one.');
+  }
+  if (pooled && r.seasonal && r.fromViruses && r.fromViruses.length &&
+      r.fromViruses.indexOf(ownVirus) < 0){
+    return untested('The map-wide pattern for this group is '+
+      andList(r.fromViruses.map(esc))+'\u2019s and is not shown here, because it is a '+
+      'different virus on a different continent.');
   }
   var scope  = pooled ? 'on this map' : 'in '+esc(r.country);
   var head, sub = '';
   if (pooled){
     sub = esc(d.country)+' has fewer than '+S.minN+' dated outbreaks of this virus on its own, '+
           'so this is every outbreak of '+virus+' on the map pooled. ';
+    /* Naming what went into the pool, when it is more than one virus. The filovirus group pools
+       five and the lyssavirus group four, across four continents each; without this the reader
+       is handed a figure labelled with a group name and no way to see that their own virus is
+       one line of it. The Marburg group pools one virus across many countries, so it says
+       nothing extra. */
+    if (r.viruses && r.viruses.length > 1){
+      sub += 'Those are '+andList(r.viruses.map(esc))+', so this figure is for the group and '+
+             'not for '+esc(ownVirus)+' on its own. ';
+    }
   }
   if (r.seasonal && r.window){
     head = windowLabel(r.window) + (pooled ? ' (pooled)' : '');
