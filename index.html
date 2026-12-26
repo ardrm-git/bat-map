@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bat-Borne Disease Map — Asia and Africa</title>
+<title>Bat-Borne Disease Map</title>
 <link rel="artifact-thumbnail" href="thumb.png">
-<meta name="claude:search" content="An interactive map of bat-borne disease across Asia and Africa. It plots outbreaks of Nipah virus, Marburg, Ebola and Bombali virus, SARS-related bat coronaviruses and bat lyssaviruses, alongside the ranges and migration routes of the reservoir bat species and recent forest-loss figures. Filter by pathogen and year, play the timeline, and click any event for case counts and the source. Also described as a zoonotic spillover map, a filovirus and henipavirus outbreak tracker, or a One Health surveillance map.">
+<meta name="claude:search" content="An interactive map of bat-borne disease worldwide. It plots outbreaks of Nipah virus, Marburg, Ebola and Bombali virus, SARS-related bat coronaviruses and bat lyssaviruses, alongside the ranges and migration routes of the reservoir bat species and recent forest-loss figures. Filter by pathogen and year, play the timeline, and click any event for case counts and the source. Also described as a zoonotic spillover map, a filovirus and henipavirus outbreak tracker, or a One Health surveillance map.">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <style>
   :root{
@@ -525,14 +525,14 @@
 <div id="app">
 
   <main id="main">
-    <svg id="map" role="img" aria-label="Map of bat-borne disease outbreaks, reservoir ranges, bat migration routes and primary forest loss across Asia and Africa. The markers cannot be reached by keyboard; the Data table button in the top-left panel lists the same events, filtered the same way, as text."></svg>
+    <svg id="map" role="img" aria-label="Map of bat-borne disease outbreaks, reservoir ranges, bat migration routes and primary forest loss worldwide. The markers cannot be reached by keyboard; the Data table button in the top-left panel lists the same events, filtered the same way, as text."></svg>
     <p class="sr-only" id="map-alt">The map is drawn graphically. Every event it shows is also in the data table, reachable from the Data table button in the top-left panel.</p>
 
     <!-- Title card: what this is, how fresh it is, the totals in view, search and the data tools. -->
     <section id="titlecard" class="float" aria-label="About this map">
       <div class="rail-head">
       <h1>Bat-Borne Disease Map</h1>
-      <p>Spillover, reservoirs and forest loss across Asia and Africa</p>
+      <p>Spillover and reservoirs worldwide, forest loss in the tropics</p>
       <div class="asof"><span class="dot"></span><span id="asof-txt">Loading…</span></div>
     
       </div>
@@ -1031,7 +1031,7 @@ function resize(){
   W = Math.max(320, r.width); H = Math.max(320, r.height);
   svg.attr('width',W).attr('height',H).attr('viewBox','0 0 '+W+' '+H);
   projection = d3.geoNaturalEarth1();
-  /* Fit Asia and Africa into the part of the window the floating panels leave open:
+  /* Fit the whole world into the part of the window the floating panels leave open:
      the title card and filter row along the top, the timeline along the bottom. */
   var narrow = W <= 860;
   var top = 64, bot = 112, side = narrow ? 8 : 24;
@@ -1042,12 +1042,15 @@ function resize(){
     top = tc.bottom - r.top + 8;
     bot = tl.height ? (r.bottom - tl.top) + 8 : 230;
   }
-  /* d3-geo reads a ring's winding to decide which side is inside. bboxRing winds
-     anticlockwise, which d3 reads as "the whole globe except this box", so the fit used to
-     frame the entire world and left Asia and Africa small in the middle. Reversed, it frames
-     the box. */
-  var box = bboxRing(-19,-36,148,54); box.coordinates[0].reverse();
-  projection.fitExtent([[side, top],[W-side, Math.max(top+200, H-bot)]], box);
+  /* The map covered Asia and Africa and was fitted to a box, 19W-148E and 36S-54N, which had
+     to be wound clockwise because d3-geo reads a ring's winding to decide which side is inside
+     (anticlockwise means "the whole globe except this box"). Now that the map is global the box
+     is the globe, so fit to the sphere itself and let the winding question go: a 360-degree
+     ring has no inside. Antarctica is not in countries.json, so the land stops around 83N and
+     56S, and fitting the sphere leaves a little empty ocean top and bottom. That is the honest
+     frame -- cropping to the latitudes that happen to hold outbreaks is how the map ended up
+     unable to show Queensland or Scotland in the first place. */
+  projection.fitExtent([[side, top],[W-side, Math.max(top+200, H-bot)]], {type:'Sphere'});
   path = d3.geoPath(projection);
   drawStatic();
   drawLayers();
@@ -2033,7 +2036,7 @@ function buildControls(){
     return JSON.stringify({
       type:'FeatureCollection',
       meta:{
-        source:'Bat-Borne Disease Map — Asia and Africa',
+        source:'Bat-Borne Disease Map',
         outbreaks_asof: DATA.asof || null,
         generated: new Date().toISOString().slice(0,10),
         window:{from:state.from, to:state.to},
