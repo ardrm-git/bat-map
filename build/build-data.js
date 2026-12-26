@@ -185,6 +185,57 @@ ev({id:'niv-id-res-java', g:'niv', p:'Nipah virus (in bats)', place:'Magelang ma
     note:'Twelve years after the Sumatra detection and 1,700 km east of it, two of 64 island flying foxes carried Nipah genome in rectal swabs, confirmed by Sanger sequencing of the nucleocapsid gene (GenBank PQ684035 and PQ684036). Malaysia genotype again, 99.25% identical to virus from Lyle’s flying foxes in Cambodia, and the two Indonesian sequences resemble each other, which the authors read as local circulation rather than a single import. One caveat decides how this dot should be read: the bats were bought from traders at animal markets in Magelang Regency, so the coordinate marks the market, not the roost — where these bats were caught is unknown. That is also the point of the finding, since caged bats for sale on the most densely populated island in the country put people and virus in the same room.',
     src:'Putro et al. 2025, Emerg Infect Dis 31(4):867–70 (PMID 40133049)'});
 
+
+/* ===================== AUSTRALIA AND OCEANIA (added 2026-12-26) =====================
+ * The first pathogens on this map that are endemic to neither Asia nor Africa. Until the base
+ * map was replaced, none of this could even be drawn: every site below is east of 148E, the
+ * old projection's right edge, and the old audit failed any event outside it.
+ *
+ * Hendra belongs in the henipavirus group on the virology -- it is the type species -- and it
+ * raises the one trap this map has fallen into before, in a new costume. There have been 68
+ * Hendra incidents in horses and 7 human cases. Putting the 68 into the human events array
+ * would give Australia a seasonal window computed on horses while every other window on this
+ * map is computed on people. The equine record is therefore ONE context event, which
+ * seasonality() skips along with every other non-human event, and the seven human cases are
+ * seven human events. Do not "promote" the context event. */
+ev({id:'niv-au-1994a', g:'niv', p:'Hendra virus', place:'Hendra, Brisbane', country:'Australia',
+    lat:-27.42, lon:153.07, cases:2, deaths:1, start:'1994-09', end:'1994-10', type:'human',
+    route:'Infected horses; close contact with their secretions', host:'Pteropus alecto and P. poliocephalus',
+    note:'The outbreak that gave the virus its name, in a racing stable in the Brisbane suburb of Hendra. Thirteen horses and the trainer died; a stable hand fell ill and recovered. The virus was called equine morbillivirus before it was renamed after the suburb. This is a bat virus that reaches people only through a horse: no human case anywhere has been traced directly to a bat.',
+    src:'NSW Health, summary of human cases of Hendra virus infection'});
+ev({id:'niv-au-1995', g:'niv', p:'Hendra virus', place:'Mackay, north Queensland', country:'Australia',
+    lat:-21.14, lon:149.19, cases:1, deaths:1, start:'1995-10', end:'1995-10', type:'human',
+    route:'Infected horses; close contact with their secretions', host:'Pteropus alecto and P. poliocephalus',
+    note:'A horse trainer died of encephalitis thirteen months after helping a vet perform post-mortems on two horses, having had a brief illness at the time of the exposure and then recovered from it. Plotted at the month of his fatal illness, not of the exposure in August 1994, which is earlier than the Brisbane outbreak and makes this the first Hendra infection to have happened. A latent infection that re-emerged more than a year later is the kind of thing a map of onset dates cannot show.',
+    src:'NSW Health, summary of human cases of Hendra virus infection'});
+ev({id:'niv-au-2004', g:'niv', p:'Hendra virus', place:'Cairns, north Queensland', country:'Australia',
+    lat:-16.92, lon:145.77, cases:1, deaths:0, start:'2004-10', end:'2004-12', type:'human',
+    route:'Infected horses; close contact with their secretions', host:'Pteropus alecto and P. poliocephalus',
+    note:'A veterinary practitioner in her twenties had a mild influenza-like illness after performing a post-mortem on an infected horse with heavy exposure to its blood and respiratory secretions. She recovered. Four of the seven human cases on record are veterinary or stable workers exposed during or just after a post-mortem.',
+    src:'NSW Health, summary of human cases of Hendra virus infection'});
+ev({id:'niv-au-2008', g:'niv', p:'Hendra virus', place:'Redlands, Brisbane', country:'Australia',
+    lat:-27.53, lon:153.26, cases:2, deaths:1, start:'2008-07', end:'2008-08', type:'human',
+    route:'Infected horses; close contact with their secretions', host:'Pteropus alecto and P. poliocephalus',
+    note:'Two veterinary hospital staff developed encephalitis after a post-mortem on an infected horse and a nasal lavage on a horse that fell ill afterwards. One died. This outbreak, and the one the following year, are why Australian veterinary practice around horses with unexplained fever changed.',
+    src:'NSW Health, summary of human cases of Hendra virus infection'});
+ev({id:'niv-au-2009', g:'niv', p:'Hendra virus', place:'Cawarral, near Rockhampton', country:'Australia',
+    lat:-23.25, lon:150.78, cases:1, deaths:1, start:'2009-08', end:'2009-09', type:'human',
+    route:'Infected horses; close contact with their secretions', host:'Pteropus alecto and P. poliocephalus',
+    note:'A 55-year-old veterinarian died of encephalitis after performing nasal endoscopy on a febrile horse, without gloves or respiratory protection. The horse was confirmed to have Hendra virus afterwards. Of the seven human cases on record, four have died.',
+    src:'NSW Health, summary of human cases of Hendra virus infection'});
+/* NOT a human event, on purpose. See the note at the head of this section. */
+ev({id:'niv-au-horses', g:'niv', p:'Hendra virus (in horses)', place:'Queensland and New South Wales',
+    country:'Australia', lat:-26.50, lon:152.20, cases:null, deaths:null,
+    start:'1994-08', end:'2025-07', type:'context', route:null, host:'Pteropus spp.',
+    note:'Sixty-eight separate Hendra incidents in horses between August 1994 and July 2025, 43 in Queensland and 25 in New South Wales: 90 confirmed horses dead and 20 more untested but dead. Set that against seven human cases in the same 31 years. This is where the spillover actually happens, and the horse is the only route by which the virus has ever reached a person. 2011 was the worst year by a wide margin, with 18 incidents. The published mid-year clustering of these incidents is real, but it is a pattern in HORSES, so this map does not compute a spillover season from it -- every other season on this map is computed from human outbreaks, and mixing the two units is how a map says something confident and wrong.',
+    src:'Queensland Department of Agriculture and Fisheries, summary of Hendra virus incidents in horses, as at 31 July 2025'});
+ev({id:'niv-au-res', g:'niv', p:'Hendra virus (in bats)', place:'Flying-fox camps, Queensland and New South Wales',
+    country:'Australia', lat:-27.47, lon:153.03, cases:null, deaths:null,
+    start:'1996-01', end:'2000-08', type:'reservoir', route:null,
+    host:'Pteropus poliocephalus and P. alecto',
+    note:'The isolations that proved the reservoir, and they came from the reproductive tract: three isolates from the uterine fluid and from pooled foetal lung and liver of one grey-headed flying fox, and one from the foetal lung of a black flying fox. The hypothesis the team tested was that the virus is shed around birth, and they targeted the reproductive tract because of it. Over 20% of flying foxes in eastern Australia carry neutralising antibody. Note what the virus has never done here: in more than thirty years it has not once passed from a bat to a person without a horse in between.',
+    src:'Halpin et al. 2000, J Gen Virol 81(Pt 8):1927\u201332 (PMID 10900029); seroprevalence from Halpin et al. 1999, Vet Microbiol 68(1\u20132):83\u20137 (PMID 10501164)'});
+
 /* ================================= MARBURG ================================= */
 const MB = 'CDC Marburg outbreak history';
 [
@@ -801,7 +852,55 @@ ev({id:'lys-in-rab', g:'lys', p:'Rabies virus (scale context)', place:'Nationwid
     note:'WHO puts India at 35% of the world’s estimated 59,000 annual rabies deaths, almost all dog-mediated. A 2025 nationwide ICMR survey across 60 districts put India’s own figure far lower, at about 5,726 deaths and 9.1 million animal bites a year, so the true burden is contested by a factor of three or four. Either way the point stands: bat lyssaviruses have killed a handful of people worldwide while dog rabies kills thousands every year — but the bat viruses are the ones standard vaccines may not cover.',
     src:'WHO rabies fact sheet; ICMR-NIE national survey, 2025'});
 
+
+/* Australian bat lyssavirus: four human cases, every one of them fatal. Unlike Hendra, this one
+ * goes straight from a bat to a person, and unlike every other lyssavirus on this map it is in a
+ * country with no classical rabies at all. */
+ev({id:'lys-au-1996', g:'lys', p:'Australian bat lyssavirus', place:'Rockhampton, Queensland',
+    country:'Australia', lat:-23.38, lon:150.51, cases:1, deaths:1, start:'1996-11', end:'1996-11',
+    type:'human', route:'Bat scratch', host:'Insectivorous and pteropid bats; two variants',
+    note:'The first human case of this virus anywhere. A 39-year-old woman died of encephalitis a few weeks after being scratched while handling bats. The autopsy found neuronal inclusions resembling the Negri bodies of rabies, and the laboratory identified a lyssavirus until then known only from bats. The virus had been described for the first time only months earlier, in a juvenile flying fox with neurological signs.',
+    src:'Samaratunga et al. 1998, Neuropathol Appl Neurobiol 24(4):331\u20135 (PMID 9775399)'});
+ev({id:'lys-au-1998', g:'lys', p:'Australian bat lyssavirus', place:'Queensland (the source names no town)',
+    country:'Australia', lat:-22.50, lon:146.00, cases:1, deaths:1, start:'1998-12', end:'1998-12',
+    type:'human', route:'Bat bite', host:'Pteropid variant',
+    note:'A 37-year-old Queensland woman died of a rabies-like illness 27 months after being bitten by a flying fox. The incubation period is the thing worth carrying: more than two years between the bite and the illness, which is why a bite that seemed to come to nothing is not evidence that it did. This was the first human case acquired from a flying fox rather than an insectivorous bat. The published report names the state and not the town, so this marker is placed in inland Queensland and should be read as "somewhere in Queensland".',
+    src:'Hanna et al. 2000, Med J Aust 172(12):597\u20139 (PMID 10914106)'});
+ev({id:'lys-au-2013', g:'lys', p:'Australian bat lyssavirus', place:'Queensland (the source names no town)',
+    country:'Australia', lat:-20.00, lon:146.50, cases:1, deaths:1, start:'2013-02', end:'2013-02',
+    type:'human', route:'Bat bite', host:'Insectivorous and pteropid bats; two variants',
+    note:'The third human case, a child, fifteen years after the second. Three months later the same virus killed two horses in paddocks in south-east Queensland, the first infections confirmed in any domestic animal and the insectivorous-bat strain rather than the flying-fox one. The sources consulted name the state and not the town.',
+    src:'Australian CDC, Australian bat lyssavirus; equine cases from Annand & Reid 2014, Aust Vet J 92(9):324\u201332 (PMID 25156050)'});
+ev({id:'lys-au-2025', g:'lys', p:'Australian bat lyssavirus', place:'New South Wales (the source names no town)',
+    country:'Australia', lat:-31.50, lon:150.00, cases:1, deaths:1, start:'2025-07', end:'2025-07',
+    type:'human', route:'Bat bite', host:'Insectivorous and pteropid bats; two variants',
+    note:'The fourth human case and the first outside Queensland: a man in his fifties died after being bitten by a bat, twelve years after the third case. Four cases in thirty years is a rare disease by any measure, and four deaths from four cases is the reason it is treated the way it is. The sources consulted name the state and not the town.',
+    src:'Australian CDC, Australian bat lyssavirus'});
+ev({id:'lys-au-res', g:'lys', p:'Australian bat lyssavirus (in bats)', place:'Eastern and northern Australia',
+    country:'Australia', lat:-25.00, lon:148.00, cases:null, deaths:null, start:'1996-01', end:'1999-08',
+    type:'reservoir', route:null, host:'Four Pteropus species and the yellow-bellied sheathtail bat, Saccolaimus flaviventris',
+    note:'The virus was found in 1996 in a juvenile flying fox with neurological signs, during the fieldwork that was chasing Hendra. Four flying-fox species and one insectivorous species have since tested positive, and the two variants they carry are different enough that a case can usually be traced to one group or the other. Prevalence is estimated at under 1% in healthy bats and higher in bats that are sick, injured or orphaned, which is the opposite of reassuring: the bats a person is most likely to pick up are the ones most likely to be infected. Australian health advice is to treat any bat in the country as potentially infected.',
+    src:'Halpin et al. 1999, Vet Microbiol 68(1\u20132):83\u20137 (PMID 10501164); Australian CDC, Australian bat lyssavirus'});
+
 /* ========================= OTHER BAT-BORNE VIRUSES ========================= */
+/* Menangle is a rubulavirus, not a henipavirus, so it sits in the other-viruses group beside the
+ * African henipaviruses and Issyk-Kul rather than with Nipah and Hendra. */
+ev({id:'oth-au-1997', g:'oth', p:'Menangle virus', place:'Menangle piggery, New South Wales',
+    country:'Australia', lat:-34.13, lon:150.74, cases:2, deaths:0, start:'1997-06', end:'1997-08',
+    type:'human', route:'Bats \u2192 intensive pig farms \u2192 humans', host:'Pteropus spp.',
+    note:'A large commercial piggery had an outbreak of reproductive failure \u2014 stillbirths and deformed piglets \u2014 and the new virus was isolated from the dead piglets in August 1997. More than 250 people with exposure to the pigs were tested; two workers with intense occupational exposure had high convalescent antibody titres, and both had had an influenza-like illness with a rash that June. Both recovered. How the virus got from pigs to people was never established. A colony of flying foxes roosted beside the piggery, and the pattern \u2014 bats over an intensive piggery, then people \u2014 is the Malaysian Nipah outbreak in miniature, two years before it happened.',
+    src:'Chant et al. 1998, Emerg Infect Dis 4(2):273\u20135 (PMID 9621198); virus characterisation, Bowden et al. 2001, Virology 283(2):358\u201373 (PMID 11336561)'});
+/* Antibody only, never isolated, no human case -- so this goes in `oth` and NOT in `niv`, exactly
+ * as the African henipaviruses do. Putting it in `niv` would make Papua New Guinea a watchlist
+ * row claiming a virus is present there, on serology that cross-reacts across the genus. */
+ev({id:'oth-pg-henipa', g:'oth', p:'Hendra-like henipavirus (antibodies only)',
+    place:'Flying-fox colonies', country:'Papua New Guinea', lat:-6.30, lon:143.95,
+    cases:null, deaths:null, start:'1996-01', end:'1999-08', type:'reservoir', route:null,
+    host:'Six Pteropus species',
+    note:'Six flying-fox species in Papua New Guinea carry antibodies that neutralise Hendra virus. That is the whole of the evidence: no virus has ever been isolated here, no genome sequenced, and no human or equine case has ever been recorded in the country. Henipavirus serology cross-reacts within the genus, so antibodies establish that something in that family circulates and not which virus it is. This record sits in the other-viruses group for the same reason the African henipaviruses do, and it is deliberately kept out of the watchlist, which would otherwise read it as "Hendra is in Papua New Guinea and nobody there has caught it".',
+    src:'Halpin et al. 1999, Vet Microbiol 68(1\u20132):83\u20137 (PMID 10501164)'});
+
+
 ev({id:'oth-ug-2012', g:'oth', p:'Sosuga virus', place:'Exposure in South Sudan and Uganda', country:'Uganda',
     lat:0.60, lon:31.50, cases:1, deaths:0, start:'2012-08', end:'2012-09', type:'human',
     route:'Occupational bat and rodent contact', host:'Rousettus aegyptiacus',
@@ -1026,6 +1125,7 @@ const ROUTE_CLASS = {
   'Bats → masked palm civets in live-animal markets → humans': 'farm',
   'Pigs imported from Malaysia': 'farm',
   'Horses — slaughter and eating horse meat': 'farm',
+  'Infected horses; close contact with their secretions': 'farm',
   'Infected macaques and, later, pigs': 'farm',
   'Dromedary camels; bat ancestry': 'farm',
   'Monkeys imported from Uganda': 'farm',
@@ -1037,6 +1137,7 @@ const ROUTE_CLASS = {
   'Bat scratch on the face while caving': 'cave',
 
   'Bat bite': 'direct',
+  'Bat scratch': 'direct',
   'Probable bat contact at a hollow tree, then person-to-person': 'direct',
   'Bat struck her face at a campsite': 'direct',
   'Insectivorous bat bite or scratch': 'direct',
@@ -1229,7 +1330,8 @@ function seasonality(events){
     if (yearOnly(e)) return;
     var stem = stemOf(e.id);
     if (stem) { if (seenStem[stem]) return; seenStem[stem] = 1; }
-    rows.push({ g: e.g, country: e.country, m: m });
+    rows.push({ g: e.g, country: e.country, m: m,
+                v: String(e.p).replace(/\s*\((?:in bats|in horses|antibodies only)\)\s*$/, '').trim() });
   });
 
   var rayleigh = function(months){
@@ -1255,10 +1357,12 @@ function seasonality(events){
     return best;
   };
 
-  var buckets = {};
+  var buckets = {}, bucketViruses = {};
   rows.forEach(function(r){
     [r.g + '\u0000' + r.country, r.g + '\u0000*'].forEach(function(key){
       (buckets[key] = buckets[key] || []).push(r.m);
+      (bucketViruses[key] = bucketViruses[key] || {})[r.v] =
+        (bucketViruses[key][r.v] || 0) + 1;
     });
   });
 
@@ -1284,6 +1388,9 @@ function seasonality(events){
       R: Math.round(st.R * 1000) / 1000,
       p: st.p,
       seasonal: sig,
+      /* Which viruses this row is made of. A group is not a virus: `niv` holds Nipah and
+       * Hendra, whose spillover seasons are in opposite hemispheres. */
+      viruses: Object.keys(bucketViruses[key]).sort(),
       window: w ? { start: w.start, len: w.len, count: w.count } : null
     });
   });
@@ -1295,6 +1402,17 @@ function seasonality(events){
     var kids = out.filter(function(k){ return k.g === r.g && k.country !== null; });
     r.from    = kids.filter(function(k){ return  k.seasonal; }).map(function(k){ return k.country; });
     r.notFrom = kids.filter(function(k){ return !k.seasonal; }).map(function(k){ return k.country; });
+    /* And which VIRUSES carry it. Added 2026-12-26 with Hendra. The pooled `niv` row is
+     * Bangladesh's Nipah pattern, December to May; Hendra's incidents cluster in the southern
+     * winter, the opposite half of the year. Australia has 5 dated Hendra outbreaks, under the
+     * minimum of 8, so without this the page would have fallen back to the pooled row and told
+     * an Australian reader that the season here runs December to May. A pooled window may only
+     * be offered to a country whose own virus is one that supplies the signal. */
+    r.fromViruses = kids.filter(function(k){ return k.seasonal; })
+                        .reduce(function(acc, k){
+                          (k.viruses || []).forEach(function(v){
+                            if (acc.indexOf(v) < 0) acc.push(v); });
+                          return acc; }, []).sort();
   });
   return {
     rows: out,
@@ -1351,7 +1469,7 @@ function watchlist(events, forest){
    * matched under a virus name no human event carries, and `neverHuman` would come out true
    * for a virus that has killed hundreds. Latent until something adds such a record. */
   var virusOf = function(e){
-    return String(e.p).replace(/\s*\((?:in bats|antibodies only)\)\s*$/, '').trim();
+    return String(e.p).replace(/\s*\((?:in bats|in horses|antibodies only)\)\s*$/, '').trim();
   };
   var humanCountry = {}, humanOfVirus = {};
   events.forEach(function(e){
@@ -1582,7 +1700,7 @@ function surveillance(events, species){
   var det = {};
   events.forEach(function(e){
     if (e.type !== 'reservoir') return;
-    var v = String(e.p).replace(/\s*\((?:in bats|antibodies only)\)\s*$/, '').trim();
+    var v = String(e.p).replace(/\s*\((?:in bats|in horses|antibodies only)\)\s*$/, '').trim();
     (det[v + '\u0000' + e.country] = det[v + '\u0000' + e.country] || []).push(e.id);
   });
 

@@ -76,6 +76,16 @@ const DJ = JSON.parse(fs.readFileSync(require('path').join(__dirname,'..','data.
                                             && /dated outbreaks pooled here/.test(r.sub)
                                             && (m => m && Number(m[1]) > 0.05)(/p = ([0-9.]+)/.exec(r.sub))
                                             && r.band===0],
+    /* Added 2026-12-26 with Hendra. The niv group holds two viruses whose seasons are in
+     * opposite hemispheres, and Australia has too few dated Hendra outbreaks to test on its
+     * own. Before the fromViruses guard, this event fell back to the pooled niv row and
+     * printed Bangladesh's December-to-May Nipah window on an Australian Hendra case. The
+     * assertion is that NO window is shown here and that the refusal says why. */
+    ['niv-au-2009', 'Hendra gets no pooled window',
+                                         r => /Not tested here/.test(r.head) && r.band===0
+                                            && !/December/.test(r.sub) && !/May/.test(r.sub)
+                                            && /different virus on a different continent/.test(r.sub)
+                                            && /Hendra virus/.test(r.sub)],
     ['lys-ng-1968', 'lyssa untested',    r => /Not tested here/.test(r.head) && /Fewer than 8/.test(r.sub)],
     ['niv-bd-res',  'reservoir: no block', r => r.none === true]
   ];
