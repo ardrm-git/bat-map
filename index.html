@@ -1570,6 +1570,22 @@ function seasonBlock(d){
       'pattern to test.</div></div>';
   }
   var pooled = (r.country === null);
+  /* A GROUP is not a VIRUS. The niv group holds Nipah, whose outbreaks run December to May in
+     the northern tropics, and Hendra, whose incidents cluster in the southern winter -- the
+     opposite half of the year. Australia has too few dated Hendra outbreaks to test on its own,
+     so without this the fallback would have handed an Australian reader Bangladesh's Nipah
+     window as though it were Hendra's. A pooled window is offered only where the reader's own
+     virus is one of those supplying the signal. The surveillance layer learned the same lesson
+     in December and is keyed by virus for the same reason. */
+  if (pooled && r.seasonal && r.fromViruses && r.fromViruses.length &&
+      r.fromViruses.indexOf(svVirusOf(d)) < 0){
+    return '<div class="d-season"><div class="lab">Spillover season</div>'+
+      '<div class="win none">Not tested here</div>'+
+      '<div class="sub">Fewer than '+S.minN+' dated outbreaks of '+esc(svVirusOf(d))+' are '+
+      'recorded for '+esc(d.country)+', so there is no month pattern to test. The map-wide '+
+      'pattern for this group is '+r.fromViruses.map(esc).join(' and ')+'\u2019s and is not '+
+      'shown here, because it is a different virus on a different continent.</div></div>';
+  }
   var scope  = pooled ? 'on this map' : 'in '+esc(r.country);
   var head, sub = '';
   if (pooled){
@@ -1713,7 +1729,7 @@ var SV_STATES = [
   ['unknown',   'sv-unk', 'no survey found']
 ];
 function svVirusOf(e){
-  return String(e.p).replace(/\s*\((?:in bats|antibodies only)\)\s*$/, '').trim();
+  return String(e.p).replace(/\s*\((?:in bats|in horses|antibodies only)\)\s*$/, '').trim();
 }
 /* live detections, by virus and country, from whatever the page is holding now */
 function svLiveDetections(){

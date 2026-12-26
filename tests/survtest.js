@@ -98,7 +98,7 @@ function launch(doctored) {
     for (const bk of S.blocks) for (const c of bk.cells)
       if (c.state === 'unknown') {
         const ev = BASE.outbreaks.filter(e => e.country === c.country && e.type !== 'context' &&
-          String(e.p).replace(/\s*\((?:in bats|antibodies only)\)\s*$/, '').trim() === bk.virus)[0];
+          String(e.p).replace(/\s*\((?:in bats|in horses|antibodies only)\)\s*$/, '').trim() === bk.virus)[0];
         if (ev) return { virus: bk.virus, country: c.country, id: ev.id };
       }
     return null;
