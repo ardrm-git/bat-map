@@ -65,8 +65,17 @@ const DJ = JSON.parse(fs.readFileSync(require('path').join(__dirname,'..','data.
                                                (/(\d+) of (\d+) \((\d+)%\)/.exec(r.sub))
                                             && /Bangladesh.s, and India shows none/.test(r.sub) && r.band===2],
     ['ebo-cd-1976', 'DRC Ebola flat',    r => /No seasonal signal/.test(r.head) && /17 dated outbreaks recorded in Dem. Rep. Congo/.test(r.sub)],
+    /* Loosened 2026-12-26 for the same reason as the two above: this held the literal "17 dated
+     * outbreaks pooled here" and broke when the 1967 Marburg outbreak in Germany was added,
+     * taking the pool to 18. What must not change is that Marburg reads as FLAT and that South
+     * Africa's block is labelled pooled rather than printed as the country's own. Marburg is the
+     * one group where this map's record and the literature point different ways (Amman 2012 found
+     * 54 of 65 spillovers inside the bats' juvenile infection pulses, a finding about infection in
+     * bats, a different unit), so a false positive here would be the costliest on the map. */
     ['mbg-za-1975', 'Marburg pooled',    r => /pooled/.test(r.lab) && /No seasonal signal/.test(r.head)
-                                            && /17 dated outbreaks pooled here/.test(r.sub)],
+                                            && /dated outbreaks pooled here/.test(r.sub)
+                                            && (m => m && Number(m[1]) > 0.05)(/p = ([0-9.]+)/.exec(r.sub))
+                                            && r.band===0],
     ['lys-ng-1968', 'lyssa untested',    r => /Not tested here/.test(r.head) && /Fewer than 8/.test(r.sub)],
     ['niv-bd-res',  'reservoir: no block', r => r.none === true]
   ];

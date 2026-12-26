@@ -269,6 +269,18 @@ ev({id:'mbg-zm-res', g:'mbg', p:'Marburg virus (in bats)', place:'Cave in Lusaka
     note:'Two of 25 cave-dwelling rousettes caught in September 2018 carried Marburg virus, 99.1% identical in the nucleoprotein gene to the virus behind the Durba epidemic some 2,000 km north and in the Marburg rather than the Ravn lineage. Zambia has never recorded a human case. Sampling that began in 2014 had found antibodies in 43.8% of the colony, peaking every November and December, but never the virus itself. One caution against carrying the Ugandan seasonal model south: these bats give birth once a year, not twice, so the twice-yearly juvenile pulse that predicts Ugandan spillovers need not apply here.',
     src:'Kajihara et al. 2019, Emerg Infect Dis 25(8):1577–80 (PMID 31146800)'});
 
+/* The outbreak the virus is NAMED AFTER was missing from this map until 2026-12-26, because it
+ * happened in Europe and this map was Asia and Africa. CDC's Marburg outbreak history has four
+ * rows outside those two continents; two of them (Netherlands and United States, 2008) are the
+ * two tourists already plotted at Python Cave as mbg-ug-2008, where they were infected, and the
+ * remaining two are this one and a 1990 Russian laboratory case still waiting on a primary
+ * source. A layer checked against CDC was checked against CDC's African rows. */
+ev({id:'mbg-de-1967', g:'mbg', p:'Marburg virus', place:'Marburg an der Lahn and Frankfurt am Main (then West Germany)',
+    country:'Germany', lat:50.81, lon:8.77, cases:31, deaths:7, start:'1967-08', end:'1967-11',
+    type:'human', route:'Monkeys imported from Uganda', host:'Chlorocebus aethiops (imported grivets); reservoir not identified until 2007',
+    note:'The first filovirus outbreak ever recognised, and the one that gave the virus and the disease their names. Workers preparing poliomyelitis vaccine fell ill after necropsying grivets imported from Uganda for their kidney cells, at three sites at once: Marburg an der Lahn and Frankfurt am Main in West Germany, and, about four weeks later, Belgrade in Yugoslavia. Thirty-one patients — 25 primary infections from the monkeys and six secondary ones from the patients — of whom seven died; a thirty-second case was diagnosed retrospectively. The agent was isolated and identified within three months. Two of the 31 were in Belgrade, which is why this marker stands for cases in what is now Serbia as well as Germany: no source consulted breaks the seven deaths down by city, so splitting the event would mean inventing that split. Marburg got the name because it had the most cases. The reservoir was not found for another forty years, and when it was, it was a bat.',
+    src:'Brauburger et al. 2012, Viruses 4(10):1878–1927 (PMID 23202446) for the 31 cases and 7 deaths; Ristanovi\u0107 et al. 2020, Microbiol Mol Biol Rev 84(2):e00095-19 (PMID 32404328) for the two Belgrade infections; CDC Marburg outbreak history, which gives the same 31 and 7 for Germany and Yugoslavia together. ECDC\u2019s factsheet gives 37 and 9 for 1967 and names only Marburg and Belgrade; the figures here follow the two peer-reviewed reviews and CDC, which agree.'});
+
 /* ================================== EBOLA ================================== */
 const EB = 'CDC Ebola outbreak history';
 [
@@ -528,6 +540,18 @@ ev({id:'ebo-ph-2008', g:'ebo', p:'Reston virus', place:'Pig farms, Bulacan and P
     route:'Infected macaques and, later, pigs', host:'Reservoir unestablished: antibodies in Rousettus amplexicaudatus, RNA in Miniopterus schreibersii',
     note:'Reston virus turning up in domestic pigs, not monkeys — the first filovirus found in livestock, and a far shorter path to people than a monkey export facility. Six farm and abattoir workers seroconverted without becoming ill. This is why the Philippines matters to filovirus surveillance despite never having had a case of Ebola disease.',
     src:'CDC; Barrette et al. 2009, Science'});
+
+/* The only Ebola event on this map outside Africa, so far. CDC's Ebola outbreak history holds
+ * ten more non-African rows (United States 1989 and 1996, Italy 1992, Russia 1996 and 2004, and
+ * the four 2014 importations into Europe and the United States) — none are here yet: the United
+ * States is not in countries.json at all, and CDC and ECDC assign the 2014 European cases to
+ * different countries and different years, which has to be reconciled before any of them is
+ * plotted. See the README. */
+ev({id:'ebo-gb-1976', g:'ebo', p:'Ebola virus (Zaire)', place:'Microbiological Research Establishment, Porton Down',
+    country:'United Kingdom', lat:51.13, lon:-1.70, cases:1, deaths:0, start:'1976-11', end:'1976-12',
+    type:'human', route:'Laboratory accident', host:null,
+    note:'Three months after Ebola was first recognised in Yambuku, an investigator in England inoculated himself through the skin while processing material from the African patients. He developed a Marburg-like illness, excreted virus for some weeks and recovered completely; barrier nursing in a negative-pressure isolator stopped it going further. The virus isolated from his blood looked like Marburg virus but was serologically distinct \u2014 which is part of how the two were told apart at all. It belongs on a map of where this virus has reached people, and it is the clearest case on the map of a filovirus infection with no bat and no forest anywhere near it.',
+    src:'Emond et al. 1977, Br Med J 2(6086):541\u20134 (PMID 890413); CDC Ebola outbreak history'});
 
 /* ============================== CORONAVIRUSES ============================== */
 /* This event used to carry 8,096 / 774 — the GLOBAL SARS total — while Hong Kong's 1,755 cases
@@ -986,6 +1010,7 @@ const ROUTES = [
   {id:'farm',  label:'Farmed or traded animals'},
   {id:'cave',  label:'Caves &amp; mines'},
   {id:'direct',label:'Direct bat contact'},
+  {id:'lab',   label:'Laboratory accident'},
   {id:'onward',label:'Imported or hospital spread'},
   {id:'relapse',label:'Resurgence from a survivor'},
   {id:'unk',   label:'Unknown or unconfirmed'}
@@ -1003,6 +1028,7 @@ const ROUTE_CLASS = {
   'Horses — slaughter and eating horse meat': 'farm',
   'Infected macaques and, later, pigs': 'farm',
   'Dromedary camels; bat ancestry': 'farm',
+  'Monkeys imported from Uganda': 'farm',
 
   'Cave exposure': 'cave',
   'Tourist cave visit': 'cave',
@@ -1015,7 +1041,9 @@ const ROUTE_CLASS = {
   'Bat struck her face at a campsite': 'direct',
   'Insectivorous bat bite or scratch': 'direct',
   'Occupational bat and rodent contact': 'direct',
-  'Laboratory exposure after bat sampling': 'direct',
+  'Laboratory exposure after bat sampling': 'lab',   /* was 'direct' until 2026-12-26: a lab
+                                                      * accident is not direct bat contact */
+  'Laboratory accident': 'lab',
   'Bat-associated arthropods': 'direct',
   'Probable bat contact or contaminated environment': 'direct',
 

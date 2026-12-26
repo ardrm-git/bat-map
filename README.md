@@ -1,10 +1,29 @@
-# Bat-Borne Disease Map — Asia and Africa
+# Bat-Borne Disease Map
 
-An interactive map of bat-borne disease outbreaks across Asia and Africa. It shows where human outbreaks and bat-only detections have happened, how many deaths were reported, the range of each reservoir bat species, and documented migration routes.
+An interactive map of bat-borne disease outbreaks. It shows where human outbreaks and bat-only detections have happened, how many deaths were reported, the range of each reservoir bat species, and documented migration routes.
+
+Its coverage was Asia and Africa from December 2026, and is being widened to the whole world. See **Going global** below for what has moved and what has not.
 
 ![Map preview](thumb.png)
 
 **Live map:** https://ardrm-git.github.io/bat-map/ *(available once GitHub Pages is turned on for this repository)*
+
+## Going global
+
+The map's scope was Asia and Africa. The owner asked on 2026-12-26 for it to cover the world, and the work is arriving in stages. What is true now:
+
+- **The base map is still Europe, Asia, Africa and Oceania.** `countries.json` holds 163 countries and the Americas are not among them — there is no United States, Canada, Brazil, Mexico or Peru in it. The page also fits its view to longitudes 19°W–148°E and latitudes 36°S–54°N, so even inside the countries it has, Scandinavia, Scotland, northern Russia, eastern Australia and all of Tasmania fall outside the window. **Replacing the base map and opening the view is the change that actually makes the map global, and it has to come before most of the records below can be seen.**
+- **Marburg's 1967 outbreak in Germany is now on the map** (`mbg-de-1967`). It is the outbreak the virus and the disease are named after, and it was absent only because it happened in Europe. The Marburg layer was described as checked against CDC's outbreak history; it had in fact been checked against CDC's African rows.
+- **The first Ebola case recorded outside Africa is now on the map** (`ebo-gb-1976`), a laboratory self-inoculation at Porton Down three months after Yambuku.
+- Still to come, in order: the world base map and view; Australia and Oceania (Hendra virus, Australian bat lyssavirus, Menangle virus) with their *Pteropus* ranges; Europe's bat lyssaviruses (six virus species, bat detections in 15 countries, four human cases) with *Eptesicus serotinus* and *Myotis daubentonii*; and the Americas.
+
+Three things the wider scope must not break, each of which has bitten this map before:
+
+1. **The forest layer is tropical.** Primary humid-forest loss has no series for Australia, Europe or North America, so the deforestation argument does not extend to them. They are a contrast case, not more of the same.
+2. **The watchlist stays at Nipah, Marburg and Bombali.** A group joins it only after its own completeness sweep. Run over every group it returns sentences that are true of the data and badly misleading to a reader.
+3. **Hendra's spillovers are into horses, not people.** There have been 68 equine incidents and 7 human cases. Putting the 68 into the human event array would give Australia a seasonal window computed on a different unit from every other window on the map. They need a type of their own.
+
+Some records are known to be missing and are deliberately not guessed at. CDC's Ebola outbreak history holds ten rows outside Africa; two of its four non-African Marburg rows (Netherlands and United States, 2008) are the two tourists already plotted at Python Cave in Uganda, where they were infected, so they are not duplicated here. CDC and ECDC assign the 2014 European Ebola cases to different countries, different years and different totals — CDC gives Spain 1, the United Kingdom 1 and Italy 1, while ECDC's annual report for 2014 gives Germany 2, Norway 1, Spain 3 and the United Kingdom 2, eight in all with three deaths. That has to be reconciled before any of them is plotted, and Norway is not in `countries.json` either. Three Russian laboratory filovirus cases that CDC lists are waiting on a primary source.
 
 ## Data sources
 
