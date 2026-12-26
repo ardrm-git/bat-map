@@ -9,7 +9,7 @@ ev.forEach(function(e){
   if(ids[e.id]) F(e.id,'duplicate id'); ids[e.id]=1;
   if(e.cases!=null && e.deaths!=null && e.deaths>e.cases) F(e.id,'deaths > cases');
   if(e.lat==null||e.lon==null) F(e.id,'missing coords');
-  if(e.lat<-36||e.lat>54||e.lon<-19||e.lon>148) F(e.id,'outside map bbox');
+  if(e.lat<-90||e.lat>90||e.lon<-180||e.lon>180) F(e.id,'coordinates off the globe');
   if(e.active && e.end) F(e.id,'active but has an end date');
   if(e.end && e.start && e.end < e.start) F(e.id,'end before start');
   if(!e.src) F(e.id,'no source');
@@ -66,7 +66,11 @@ sps.forEach(function(sp){
   });
 });
 
-var BB = {w:-19, e:148, s:-36, n:54};
+/* Was {w:-19, e:148, s:-36, n:54} while the map covered Asia and Africa. That box, not the data,
+ * was the real limit on going global: it failed the audit for any event in the Americas, and it
+ * also put every Hendra site in Queensland (east of 148E) and Scotland, Denmark, Poland and
+ * Finland (north of 54N) outside a map that was supposed to include Europe. */
+var BB = {w:-180, e:180, s:-90, n:90};
 migs.forEach(function(m){
   if(!m.src)  F(m.id, 'migration route with no source');
   if(!m.note) F(m.id, 'migration route with no note');
