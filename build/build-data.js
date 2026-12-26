@@ -1022,6 +1022,44 @@ ev({id:'oth-gh-2007', g:'oth', p:'Henipavirus antibodies in pigs (no disease rec
     note:'Pigs were the amplifying host that turned Nipah from a bat virus into a human epidemic in Malaysia, and Ghanaian pigs carry antibody to something in the same genus. Of 97 pig sera from two villages in Eastern Region, about 70 km north of Accra, five \u2014 5.2% of the whole set \u2014 blocked the ephrin-B2 receptor by more than 20%, one of them by 74% against 90% for a Nipah-positive pig control, and one was confirmed against Nipah nucleocapsid protein by western blot. The confirmatory step is what is missing: no pig, goat or sheep serum neutralised Nipah or Hendra virus, and the authors read that as the African viruses being divergent enough to raise binding and receptor-blocking antibody without raising cross-neutralising antibody. Two cats, two dogs, ten sheep and fifteen goats sampled in June 2007 under a roost of up to a million bats at the 37 Military Hospital in Accra produced one goat and one sheep with high binding and nothing on the inhibition assay. The bat-to-pig contact history is unknown; the villages hold fruit trees and the pigs were in open pens, some running free by day. The pig sera came from a trypanosomiasis study and their collection date is not published, so this record is dated to publication \u2014 its position on the timeline is not the month of sampling.',
     src:'Hayman et al. 2011, PLoS One 6(9):e25256 (PMID 21966471)'});
 
+/* ============================== THE AMERICAS ==============================
+ * Landmarks, explicitly, and not a register. The United States alone confirms roughly 5,000 rabid
+ * animals a year out of about 100,000 tested, and a complete New World bat rabies layer cannot be
+ * bounded -- which is why it was offered as a path that cannot be bounded and not as an option.
+ * What is here instead: the two Brazilian outbreaks where vampire bat rabies was isolated from
+ * human beings and sequenced, the only arenavirus that is a bat virus, and one context marker
+ * carrying the scale of bat rabies in the United States, the way lys-in-rab carries India's. */
+
+/* Two outbreaks, 530 km apart in different ecological regions of Para, in the same few weeks of
+ * 2004. The ids share a stem and a year on purpose: seasonality() collapses them to a single
+ * observation, which is the conservative reading of two clusters that close together in time. */
+ev({id:'lys-br-2004-portel', g:'lys', p:'Rabies virus (vampire bat variant AgV3)',
+    place:'Ajar\u00e1, Laranjal and Tauh\u00e7u, on the Acuty-Perera River, Portel, Par\u00e1',
+    country:'Brazil', lat:-1.93, lon:-50.82, cases:15, deaths:15, start:'2004-03', end:'2004-04',
+    type:'human', route:'Vampire bat bites', host:'Desmodus rotundus, the common vampire bat',
+    note:'Fifteen people died of ascending paralytic rabies in three riverside communities, ages 2 to 58. Every one of them had been bitten by vampire bats weeks or months earlier, almost all on the feet, and none had treated the bite as a rabies risk. The figure that makes this outbreak worth a dot of its own is what the investigation found around it: 1,558 people in these communities reported having been bitten at least once, and 838 had been bitten repeatedly for more than a year. All were given post- or pre-exposure treatment, and after that no further cases were reported. The published photographs show houses with no walls. This is the clearest case on this map of a spillover route that is a housing condition rather than an occupation. The five sequenced strains from Portel were 100% identical to each other, which the authors read as one homogeneously infected bat population; one rabid vampire bat was found among 132 caught at Breves, the neighbouring municipality, and typed as the same variant. Two further details the paper reports as the authors\u2019 own unpublished data, and this map therefore does not plot: that bat isolate, and nine more human cases in Augusto Correa in June 2005. The coordinates here are the municipal seat, not the figures printed in the paper, which place Portel and Viseu about 15 km apart and contradict its own statement that they are 530 km apart.',
+    src:'da Rosa et al. 2006, Emerg Infect Dis 12(8):1197\u2013202 (PMID 16965697)'});
+ev({id:'lys-br-2004-viseu', g:'lys', p:'Rabies virus (vampire bat variant AgV3)',
+    place:'Curupati, Viseu, Par\u00e1', country:'Brazil', lat:-1.20, lon:-46.13,
+    cases:6, deaths:6, start:'2004-04', end:'2004-05', type:'human',
+    route:'Vampire bat bites', host:'Desmodus rotundus, the common vampire bat',
+    note:'Six deaths in a community of about 77 families, six weeks after the Portel outbreak began and 530 km away. Kept as its own event because the virus says so: the Viseu strain sits in a different subcluster from the five identical Portel strains, among vampire bat and Artibeus strains from elsewhere in Brazil, so these are two separate introductions from the same bat cycle rather than one epidemic that travelled. All isolates from both outbreaks typed as antigenic variant 3, whose reservoir is the common vampire bat: 97% identical to vampire bat strains and 82.8% to Brazilian dog strains, which is how the bat cycle is told apart from the urban dog cycle this country has spent decades pushing down. Coordinates are the municipal seat; see the note on the Portel event for why the paper\u2019s own figures are not used.',
+    src:'da Rosa et al. 2006, Emerg Infect Dis 12(8):1197\u2013202 (PMID 16965697)'});
+ev({id:'lys-us-rab', g:'lys', p:'Rabies virus (scale context)', place:'Nationwide',
+    country:'United States of America', lat:39.00, lon:-98.00, cases:null, deaths:null,
+    start:'1960-01', end:'2018-12', type:'context',
+    route:'Overwhelmingly bats, unlike most of the world', host:'Insectivorous bats, many species',
+    note:'The United States is the place where the bat share of human rabies is highest and the absolute number lowest. Of 89 human rabies cases acquired inside the country between 1960 and 2018, 62 (70%) were attributed to bats, while 36 more Americans died of rabies acquired from dog bites abroad. That is one or two deaths a year in a country where about 55,000 people a year are treated for a possible exposure, at an estimated $209 million. India, the other context marker on this map, has thousands of dog-mediated deaths a year and almost no bat ones. Two figures from the same source belong beside every absence on this map: about 100,000 animals are tested for rabies in the United States each year and about 5,000 are positive, and 94% of the bats people submit for testing do not have rabies. Submission is driven by what looks wrong to a person, not by what is sampled, which is why a monthly count of rabid bats measures bat activity and public behaviour and is deliberately not a spillover season on this map.',
+    src:'CDC, Vital Signs: Trends in Human Rabies Deaths and Exposures \u2014 United States, 1938\u20132018, MMWR 2019;68(23):524\u20138'});
+
+/* Tacaribe sits in `oth` and not with the lyssaviruses or the filoviruses: it is an arenavirus,
+ * and it is the only one of them that belongs to bats rather than rodents. */
+ev({id:'oth-tt-1956', g:'oth', p:'Tacaribe virus', place:'Trinidad', country:'Trinidad and Tobago',
+    lat:10.45, lon:-61.25, cases:null, deaths:null, start:'1956-01', end:'1956-12',
+    type:'reservoir', route:null, host:'Artibeus jamaicensis and A. lituratus',
+    note:'The first New World arenavirus ever found, isolated from fruit bats and from mosquitoes in Trinidad during a yellow fever survey, and still the only arenavirus whose host is a bat: every human-pathogenic relative \u2014 Jun\u00edn, Machupo, Guanarito, Sabi\u00e1 \u2014 is carried by rodents. A survey of 39 bat species in Trinidad twenty years later found neutralising antibody in the two Artibeus species the virus came from and in three more, the fruit bats Sturnira lilium and Vampyrops helleri and the vampire bat Desmodus rotundus. The finding worth reading twice is in the same paper and is a negative: no convincing evidence of Tacaribe antibody in 29 human sera, 20 of them from the bat collectors themselves. The virus is in the bats; the people who handle those bats show nothing. A laboratory infection in one person has been reported, and is not plotted here for want of a primary source.',
+    src:'Downs et al. 1963, Am J Trop Med Hyg 12:640\u20136 (PMID 22324073); serology from Price 1978, Am J Trop Med Hyg 27(1 Pt 1):162\u20137 (PMID 204207)'});
+
 /* ================================= SPECIES ================================= */
 /* Reservoir ranges are country-level shading, and every list below is now the IUCN Red List's
  * own "countries of occurrence (native, extant)" for that species, with the assessment year
@@ -1183,6 +1221,7 @@ const ROUTE_CLASS = {
 
   'Bat bite': 'direct',
   'Bat scratch': 'direct',
+  'Vampire bat bites': 'direct',
   'Probable bat contact at a hollow tree, then person-to-person': 'direct',
   'Bat struck her face at a campsite': 'direct',
   'Insectivorous bat bite or scratch': 'direct',
