@@ -1619,11 +1619,14 @@ var EXTRA = require('./extra.js');
 /* ================================== WRITE ================================== */
 const out = {
   /* `updated` = when this file was generated / last checked.
-     `asof`    = how current the outbreak counts actually are. ECDC's 10 Dec
-     page carries DRC figures up to 8 Dec, so that is the honest as-of date.
+     `asof`    = how current the outbreak counts actually are: the OLDEST
+     figures among the outbreaks still open, so the chip under-claims rather
+     than over-claims. DR Congo's province figures run to 15 Dec (ECDC 17 Dec,
+     WHO DON636 18 Dec) and Telangana's to 19 Dec, so 15 Dec is the honest one.
+     Move this whenever the oldest open outbreak's figures move.
      Keep these two apart; conflating them is what made the chip overstate. */
   updated: new Date().toISOString().slice(0,10),
-  asof: '2026-12-08',
+  asof: '2026-12-15',
   source: 'bundled',
   outbreaks: E,
   species: species,
