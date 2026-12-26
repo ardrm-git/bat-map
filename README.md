@@ -17,13 +17,27 @@ The map's scope was Asia and Africa. The owner asked on 2026-12-26 for it to cov
 - **Marburg's 1967 outbreak in Germany is now on the map** (`mbg-de-1967`). It is the outbreak the virus and the disease are named after, and it was absent only because it happened in Europe. The Marburg layer was described as checked against CDC's outbreak history; it had in fact been checked against CDC's African rows.
 - **The first Ebola case recorded outside Africa is now on the map** (`ebo-gb-1976`), a laboratory self-inoculation at Porton Down three months after Yambuku.
 - **Australia and Oceania are on the map.** Fourteen records: Hendra virus (7 human cases and 4 deaths across five outbreaks 1994–2009; 68 incidents in horses; the isolations from flying foxes that proved the reservoir), Australian bat lyssavirus (4 human cases, every one fatal, 1996 to 2025), Menangle virus (2 piggery workers, 1997), and antibodies to a Hendra-like virus in six flying-fox species in Papua New Guinea.
-- Still to come, in order: the *Pteropus* and *Saccolaimus* ranges for the Australian species, which have to arrive together with a surveillance sweep rather than after it; Europe's bat lyssaviruses (six virus species, bat detections in 15 countries, four human cases) with *Eptesicus serotinus* and *Myotis daubentonii*; and the Americas.
+- **Europe's bat lyssaviruses are on the map.** Six records: all four confirmed human cases (Ukraine 1977 and Russia 1985, both European bat lyssavirus 1; Finland 1985 and Scotland 2002, both European bat lyssavirus 2), the British bat detections, and one Europe-wide context record carrying the figure that matters — more than 1,100 rabid bats found over four decades, six lyssavirus species, cases in fifteen countries, and **five of those fifteen holding over 90% of them**. That concentration is the best argument on this map for having gone global at all: it is not where the virus is, it is where the looking is, and the EU reference laboratory says so itself.
+- Still to come, in order: the *Pteropus*, *Saccolaimus*, *Eptesicus serotinus* and *Myotis daubentonii* ranges, each of which has to arrive **together with** a surveillance sweep rather than after it; and the Americas.
 
 ### Two things the Australian records changed in the machinery
 
 **Hendra's 68 incidents in horses are one `context` event, not 68 human ones.** `seasonality()` skips every non-human event, so the equine record cannot reach a spillover window. The published mid-year clustering of those incidents is real, but it is a pattern in horses, and every other window on this map is computed from human outbreaks.
 
 **A group is not a virus, and the pooled fallback now knows it.** The `niv` group holds Nipah, whose outbreaks run December to May in the northern tropics, and Hendra, whose incidents cluster in the southern winter. Australia has 5 dated Hendra outbreaks, below the minimum of 8, so the page would have fallen back to the pooled group row and printed Bangladesh's Nipah window on an Australian Hendra case. Each season row now carries the viruses it is made of, each pooled row carries the viruses supplying its signal, and a pooled window is offered only where the reader's own virus is one of them. Otherwise the block says the pattern belongs to a different virus on a different continent. `tests/seasontest.js` holds it as a regression guard. The surveillance layer learned the same lesson in December, which is why it is keyed by virus and never by group.
+
+### What Europe changed in the machinery, and what it deliberately did not
+
+**A pooled season row now names the viruses it is made of.** The fix that arrived with Hendra stopped a pooled *window* being printed on the wrong virus. Europe exposed the other half of it. The lyssavirus group's map-wide row reached the minimum of 8 dated outbreaks for the first time, and it pools Australian bat lyssavirus, Duvenhage virus, Irkut virus and a European bat lyssavirus — four viruses on four continents. A Nigerian Mokola case was being shown "the 8 dated outbreaks pooled here show no preferred month", a negative computed entirely on five other viruses. Two rules now apply to every pooled row, positive or negative:
+
+- If the reader's own virus contributed nothing to the row, the row is not shown at all; the block says which viruses it is built from instead.
+- If it did contribute, the row is shown and names everything in the pool: *"so this figure is for the group and not for European bat lyssavirus 2 on its own."* A group that pools a single virus across many countries, as Marburg does, says nothing extra. Both are regression guards in `tests/seasontest.js`.
+
+**The 1,100 bat cases are one record, not fifteen country rows.** The bulletin that reports them does not break the figure down by country, so breaking it down here would mean inventing the breakdown. The record is plotted at the reference laboratory that publishes it and labelled as a Europe-wide tally.
+
+**No European bat ranges were added, on purpose.** *Eptesicus serotinus* and *Myotis daubentonii* between them occupy some forty countries. Adding those to the species layer without sweeping Europe's lyssavirus surveillance in the same pass would print "no published survey found" across the best-surveyed bat region on earth — the exact false impression the surveillance layer exists to prevent. Ranges and sweep go together or neither goes.
+
+**Three of the four European human cases are recorded by year only** (1977, and both of 1985), so the seasonality layer drops them, as it drops every year-only record. Only the November 2002 Scottish case is dated to a month. That is the guard working, not a gap.
 
 Three things the wider scope must not break, each of which has bitten this map before:
 
