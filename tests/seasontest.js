@@ -90,9 +90,15 @@ const DJ = JSON.parse(fs.readFileSync(require('path').join(__dirname,'..','data.
        filovirus groups hand a reader a figure labelled with a group name, computed over four or
        five viruses on different continents, with nothing to show that their own virus is one
        line of it. The Marburg group pools one virus, so it must NOT grow the sentence. */
+    /* Asserts the CLAIM, not the enumeration. A version of this case listed the four viruses in
+       the pool by name and broke the moment a fifth arrived with the Americas -- the same defect
+       the Marburg case above had in December. A test that fails on every new event trains you to
+       wave failures through. What must hold: the sentence names the pool, the pool holds more
+       than one virus, and it disclaims the reader's own. */
     ['lys-gb-2002', 'pooled row names its viruses',
                                          r => /every outbreak of Bat lyssaviruses on the map pooled/.test(r.sub)
-                                            && /Australian bat lyssavirus, Duvenhage virus, European bat lyssavirus 2 and Irkut virus/.test(r.sub)
+                                            && /Those are .+ and .+, so this figure is for the group/.test(r.sub)
+                                            && /European bat lyssavirus 2/.test(r.sub)
                                             && /not for European bat lyssavirus 2 on its own/.test(r.sub)],
     ['mbg-de-1967', 'single-virus pool says nothing extra',
                                          r => /every outbreak of Marburg virus on the map pooled/.test(r.sub)
