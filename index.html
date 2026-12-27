@@ -1846,8 +1846,13 @@ function surveillanceBlock(d){
   if (cell.state === 'detected'){
     /* the map already says this loudly; the useful fact here is the denominator */
     head = 'Looked for in ' + esc(d.country) + ': found';
-    sub = 'One of the ' + b.counts.detected + ' countries of ' + b.counts.total +
-          ' in this virus’s mapped reservoir range where it has been found in a bat.';
+    /* Hendra is the first virus here detected in exactly one country, which turned "1 countries"
+       into visible nonsense. A count of one gets its own sentence rather than a plural. */
+    sub = (b.counts.detected === 1)
+      ? 'The only country of ' + b.counts.total + ' in this virus’s mapped reservoir range '+
+        'where it has been found in a bat.'
+      : 'One of the ' + b.counts.detected + ' countries of ' + b.counts.total +
+        ' in this virus’s mapped reservoir range where it has been found in a bat.';
   } else if (cell.state === 'unknown'){
     head = 'Nobody has looked in ' + esc(d.country);
     sub = 'This map shades ' + esc(d.country) + ' as reservoir range for ' + esc(virus) +

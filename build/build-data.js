@@ -1109,6 +1109,37 @@ const species = [
   src:'IUCN Red List, assessed 2019 (Least Concern): countries of occurrence, native and extant',
   omits:['China','Solomon Islands (outside the map)'],
   note:'Often called the reservoir of Reston virus, the only ebolavirus found in Asia, but no reservoir has actually been established. A survey of 141 Philippine bats found Reston antibodies in one species only \u2014 this one, 5 of 16 individuals, two of them at high titre \u2014 and no viral RNA in any of them (Taniguchi et al. 2011, Emerg Infect Dis 17:1559\u20131560). A larger survey of 464 bats across 21 species then found Reston RNA in a different bat entirely, the bent-winged Miniopterus schreibersii, and antibodies in the golden-crowned flying fox Acerodon jubatus (Jayme et al. 2015, Virol J 12:107). So ebolavirus infection in Philippine bats looks taxonomically widespread and thin, and this species is simply the one with the strongest antibody signal. It roosts in large cave colonies across Southeast Asia, many of them harvested for guano or visited by tourists.'}
+ ,
+ /* ---- Added 2026-12-26 with the global expansion. The three Australian flying foxes are the
+    Hendra reservoir; the serotine and Daubenton's bat carry Europe's two main bat lyssaviruses;
+    the common vampire bat carries the rabies variant that killed 21 people in Para in 2004.
+    The yellow-bellied sheathtail bat, the insectivorous host of Australian bat lyssavirus, is
+    NOT here: no Red List assessment for Saccolaimus flaviventris could be reached, and this
+    layer's standard is the Red List's own country list rather than a guess at one. ---- */
+ {id:'palc', name:'Pteropus alecto', common:'Black flying fox', g:'niv', iucn:'Least Concern',
+  countries:['Australia','Indonesia','Papua New Guinea'],
+  src:'IUCN Red List, assessed 2016, published 2017 (Least Concern): countries of occurrence, native and extant',
+  note:'The flying fox Hendra virus was first isolated from, and the one most often implicated in the spillovers into horses. Its range has moved south and into cities over the last thirty years \u2014 Melbourne, Adelaide and the Sydney basin all have colonies that did not exist in the 1980s \u2014 which puts more bats over more paddocks and more back gardens than when Hendra was first recognised. Hendra has been found in flying foxes in Australia and nowhere else, so read the Indonesian and Papuan shading as the bat\u2019s range and not the virus\u2019s: the only henipavirus evidence from Papua New Guinea is antibody that neutralises Hendra in six flying-fox species, which this map carries as a separate record in the other-viruses group precisely because serology cannot say which virus it is.'},
+ {id:'pcon', name:'Pteropus conspicillatus', common:'Spectacled flying fox', g:'niv', iucn:'Endangered',
+  countries:['Australia','Indonesia','Papua New Guinea'],
+  src:'IUCN Red List, assessed 2019, published 2020 (Endangered): countries of occurrence, native and extant',
+  note:'One of the four Australian flying foxes that carry Hendra virus, confined in Australia to the Wet Tropics of north Queensland \u2014 which is where the 2004 Cairns case sits on this map. Listed as Endangered on an estimated decline of more than 50%: a single heat event in November 2018 killed roughly a third of the Australian population in two days, and the species also loses large numbers to tick paralysis and to barbed wire and fruit netting. It is the only bat on this map listed as Endangered, and the only one whose decline is documented as a sequence of single catastrophic days.'},
+ {id:'ppol', name:'Pteropus poliocephalus', common:'Grey-headed flying fox', g:'niv', iucn:'Vulnerable',
+  countries:['Australia'],
+  src:'IUCN Red List, assessed 2021 (Vulnerable): countries of occurrence, native and extant',
+  note:'Australia\u2019s only endemic flying fox and the one whose range covers the south-eastern seaboard, from south-east Queensland through New South Wales to Victoria and Adelaide \u2014 the band holding most of the human population and most of the horse paddocks. The 1994 Brisbane and 2008 Redlands Hendra outbreaks are inside it. Nomadic rather than migratory, following flowering eucalypts along the coast, so the same individuals may be over Sydney one month and Rockhampton the next; colony counts at any one roost say little about the population. Listed Vulnerable on roost loss and heat mortality.'},
+ {id:'eser', name:'Eptesicus serotinus', common:'Serotine bat', g:'lys', iucn:'Least Concern',
+  countries:['Afghanistan','Albania','Andorra','Armenia','Austria','Azerbaijan','Belarus','Belgium','Bosnia and Herz.','Bulgaria','China','Cyprus','Czechia','Denmark','France','Georgia','Germany','Greece','Vatican','Hungary','India','Iran','Italy','North Korea','Laos','Latvia','Liechtenstein','Lithuania','Luxembourg','Moldova','Monaco','Mongolia','Macedonia','Montenegro','Netherlands','Poland','Romania','Russia','San Marino','Serbia','Slovakia','Slovenia','Spain','Sweden','Switzerland','Syria','Taiwan','Thailand','Turkmenistan','Turkey','Ukraine','United Kingdom','Uzbekistan'],
+  src:'IUCN Red List, assessed 2019, amended 2021 (Least Concern), as Cnephaeus serotinus: countries of occurrence, native and extant',
+  note:'The host of European bat lyssavirus 1, which causes the great majority of Europe\u2019s bat rabies \u2014 and this range is where that layer most needs reading carefully. The assessment runs from Portugal to Thailand, and bat rabies has never been found in a serotine outside Europe, so the shading says "serotine bats live here" and not "European bat lyssavirus 1 is here", exactly as the horseshoe-bat layer does for coronaviruses. The Red List now assesses this bat as Cnephaeus serotinus, and the Asian populations it still lists are the ones other authorities split off as a separate species; the virology literature, and this map, use the older name. On the Iberian peninsula the host is a close relative, Eptesicus isabellinus. Serotines are the bat most likely to be in a British or German roof, which is a large part of why the detections cluster where they do. The assessment names only island units for Spain, Italy and Greece; a country-level layer cannot show that, and those three are shaded whole.'},
+ {id:'myda', name:'Myotis daubentonii', common:"Daubenton's bat", g:'lys', iucn:'Least Concern',
+  countries:['Albania','Andorra','Austria','Belarus','Belgium','Bosnia and Herz.','Bulgaria','Croatia','Czechia','Denmark','Estonia','Finland','France','Germany','Greece','Hungary','Ireland','Italy','Kazakhstan','Latvia','Liechtenstein','Lithuania','Luxembourg','Moldova','Monaco','Montenegro','Netherlands','Macedonia','Norway','Poland','Portugal','Romania','Russia','Serbia','Slovakia','Slovenia','Spain','Sweden','Switzerland','Turkey','Ukraine','United Kingdom'],
+  src:'IUCN Red List, assessed 2019, published 2020 (Least Concern): countries of occurrence, native and extant, including five listed as seasonality uncertain',
+  note:'The host of European bat lyssavirus 2, the rarer of Europe\u2019s two main bat lyssaviruses \u2014 about twenty bat cases ever against several hundred of the other one \u2014 and yet the one behind two of the four human deaths, in Finland in 1985 and Scotland in 2002. A water bat: it feeds by trawling insects off the surface of rivers and lakes, roosts in bridges and tree holes, and is the bat a British bat worker is most likely to handle. Britain finds about one rabid Daubenton\u2019s bat a year and has never found the serotine virus at all, and the explanation offered is that British Daubenton\u2019s bats show little population structure, consistent with regular immigration across the Channel, while British serotines are much more structured. Five countries \u2014 Albania, Andorra, Liechtenstein, Monaco and Montenegro \u2014 are listed as extant with seasonality uncertain rather than resident, and are shaded: the bat is there, what is unclear is whether it breeds there.'},
+ {id:'drot', name:'Desmodus rotundus', common:'Common vampire bat', g:'lys', iucn:'Least Concern',
+  countries:['Argentina','Belize','Bolivia','Brazil','Chile','Colombia','Costa Rica','Ecuador','El Salvador','Guatemala','Honduras','Mexico','Nicaragua','Panama','Paraguay','Peru','Trinidad and Tobago','Uruguay','Venezuela'],
+  src:'IUCN Red List, assessed 2015 (Least Concern): countries of occurrence, native and extant',
+  note:'The only bat on this map that bites people as a matter of course, and the reservoir of the rabies variant behind the 21 deaths in Par\u00e1 in 2004. Published surveys put rabies in 0 to 3% of vampire bats, which is why the dangerous number is not the prevalence but the exposure: 1,558 people in three Brazilian river communities reported having been bitten at least once, and 838 repeatedly for over a year. The species expanded with cattle ranching, since a herd is a standing food supply, and the countries shaded here are also where vampire bat rabies costs most in livestock. Carries Tacaribe-neutralising antibody in Trinidad too, where the virus was first found in fruit bats. This range is nineteen countries and the map has human records in one of them, which is the clearest statement on it of how little of the New World has been looked at.'}
 ];
 
 /* An unmatched country name shades nothing and says nothing about it, which is how a range can
@@ -1643,11 +1674,25 @@ console.log('watchlist   :', watch.rows.length, 'rows |',
  * detections from outside this universe. Named on the page. Do not quietly widen it instead. */
 var SURV_UNIVERSE = {
   'Nipah virus':      ['pmed', 'pvam'],
+  'Hendra virus':     ['palc', 'pcon', 'ppol'],
   'Marburg virus':    ['raeg'],
   'Bombali virus':    ['mcon'],
   'Ebola virus (Zaire)': ['mcon', 'ehel'],
   'Sudan virus':      ['mcon', 'ehel']
 };
+/* EUROPE'S BAT LYSSAVIRUSES ARE DELIBERATELY NOT IN THIS UNIVERSE, and the reason matters more
+ * than the omission. The serotine and Daubenton's bat ranges arrived on this map with the global
+ * expansion, so adding European bat lyssavirus 1 and 2 here would create about 95 new cells. One
+ * of them -- the United Kingdom, for EBLV-2 -- would be `detected`, and roughly 94 would come
+ * back `no published survey found`. That would be false in substance: Europe's reference
+ * laboratory reports bat rabies in FIFTEEN countries, with five of them holding over 90% of more
+ * than 1,100 positive bats. It does not publish those figures country by country, and this layer
+ * is country by country, so the honest state of this virus cannot be rendered in these cells
+ * from the sources available. It is carried instead as one Europe-wide context record,
+ * `lys-eu-bats`. Adding it here with 94 blanks would turn the best-surveyed bat region on earth
+ * into the emptiest-looking part of a layer whose entire purpose is to stop exactly that reading.
+ * To add it properly, find per-country bat rabies counts -- national veterinary reports, or the
+ * bulletin's own query interface if it can be reached -- and write a row for each. */
 
 /* A virus whose global state is "looked everywhere, found nothing" needs saying once, at the
  * virus level, or every country cell reads as a local gap when the gap is universal. */
@@ -1666,7 +1711,17 @@ var SURV_VIRUS_NOTE = {
     'be cross-reacting.',
   'Bombali virus':
     'Bombali virus has never been recorded in a person, in any country, so its country cells say '+
-    'where the virus has been found in bats and nothing about human risk.'
+    'where the virus has been found in bats and nothing about human risk.',
+  'Hendra virus':
+    'The only virus in this layer with no blank cell: every country in its mapped range has had '+
+    'its bats looked at for it. That is what three countries buys you, against forty-six for '+
+    'Marburg — and the contrast is the point of the layer. Note also what the answer is. Hendra '+
+    'has been isolated from Australian flying foxes and from nowhere else; the Papuan and '+
+    'Indonesian bats carry antibody that neutralises it but yielded no Hendra genome under '+
+    'Hendra-specific PCR, and in Indonesia a generic henipavirus assay was positive where the '+
+    'Hendra-specific one was not. Henipavirus serology cross-reacts across the genus, so the '+
+    'honest reading of both is "a henipavirus is here and it is probably not this one". These '+
+    'three cells were added on 26 December 2026, after the sweep date below.'
 };
 
 /* Curated. Each row is one published result, named so it can be checked. `n` counts bats or
@@ -1690,6 +1745,35 @@ var SURVEYS = [
     src:'Pourrut et al. 2009, BMC Infect Dis 9:159 (PMID 19785757); Pourrut et al. 2007, '+
       'J Infect Dis 196 Suppl 2:S176–83 (PMID 17940947); both as tabulated by Kyeremeh et al. '+
       '2026, Front Vet Sci (PMID 41716319)' },
+
+  /* ---- Hendra ---- */
+  /* Both rows come from one paper that set out to test whether Wallace's Line bounds Nipah, and
+   * in doing so looked for Hendra across the whole of its mapped range outside Australia. */
+  { country:'Papua New Guinea', virus:'Hendra virus', state:'serologic', n:109, years:'2000s',
+    taxa:'Pteropus alecto, P. conspicillatus, P. neohibernicus, P. macrotis, Dobsonia magna, Macroglossus minimus; Western and Madang Provinces',
+    assay:'virus neutralisation against both Hendra and Nipah, with comparative titres; generic henipavirus RT-qPCR then Hendra- and Nipah-specific RT-qPCR on blood, urine and saliva',
+    result:'No Hendra or Nipah RNA in any bat, despite deliberate effort to find it \u2014 samples into '+
+      'RNA preservative, held at \u2212150\u00b0C, screened on a generic assay before the specific ones. '+
+      'Antibody was common: 5 of 15 P. alecto, 34 of 53 P. conspicillatus and 7 of 9 '+
+      'P. neohibernicus neutralised a henipavirus. But of the 46 positives only 4 (8.7%) gave a '+
+      'titre pattern suggesting Hendra and 39 (84.8%) were equivocal between Hendra and Nipah, '+
+      'so the authors will say only that henipaviruses are present and not which. None of 21 '+
+      'Macroglossus minimus reacted at all, which they read as 95% confidence that this species '+
+      'does not carry one.',
+    src:'Breed et al. 2013, PLoS One 8(4):e61316 (PMID 23637812)' },
+  { country:'Indonesia', virus:'Hendra virus', state:'serologic', n:62, years:'2000s',
+    taxa:'Pteropus alecto and Acerodon celebensis, north Sulawesi and Sumba',
+    assay:'virus neutralisation against both Hendra and Nipah; generic henipavirus RT-qPCR then Hendra- and Nipah-specific RT-qPCR',
+    result:'The clearest "something is here and it is not this virus" result on the map. '+
+      'Henipavirus RNA was found by the generic assay in eight pooled urine samples from '+
+      'Sulawesi and in one Sumba P. alecto at a strong cycle threshold of 28 \u2014 and every one of '+
+      'those samples was negative on both the Hendra-specific and the Nipah-specific assay. '+
+      'Serology matched: 15 of 45 P. alecto and 2 of 15 A. celebensis neutralised a '+
+      'henipavirus, 7 of the 17 with a titre pattern suggesting Hendra, none suggesting Nipah, '+
+      'and the rest equivocal. Virus isolation was attempted from every PCR-positive sample and '+
+      'failed. So Indonesia is not a silence and not a Hendra detection: it is an unidentified '+
+      'henipavirus that raises antibody against Hendra.',
+    src:'Breed et al. 2013, PLoS One 8(4):e61316 (PMID 23637812)' },
 
   /* ---- Nipah ---- */
   { country:'Philippines', virus:'Nipah virus', state:'serologic', n:326, years:'2013–22',

@@ -92,6 +92,30 @@ function launch(doctored) {
   say(eboRow && eboRow.txt.indexOf('never been isolated') >= 0,
       'that note is rendered, not just stored');
 
+  /* ---------- 3b. the Hendra row, which is the layer's point from the other end ----------
+     Ebola is "looked everywhere, found nothing". Hendra is the opposite and the only one of its
+     kind here: every country in its range has been looked at, so it has no blank cell at all.
+     It is also the first virus detected in exactly one country, which used to render as
+     "One of the 1 countries of 3". */
+  const hev = S.blocks.filter(x => x.virus === 'Hendra virus')[0];
+  say(hev && hev.counts.unknown === 0 && hev.counts.total === 3 && hev.counts.detected === 1,
+      'Hendra virus: every country in range looked at, none blank (' +
+      (hev ? hev.counts.detected + ' found, ' + hev.counts.serologic + ' antibody-only' : '?') + ')');
+  const hevRow = hev ? rows[S.blocks.indexOf(hev)] : null;
+  say(hevRow && hevRow.txt.indexOf('Papua New Guinea') >= 0 && hevRow.txt.indexOf('Indonesia') >= 0,
+      'both antibody-only countries are named in the Hendra row');
+  const auSub = await p.evaluate(() => {
+    document.getElementById('btn-table').click();
+    const tr = document.querySelector('tr.t-row[data-id="niv-au-2009"]');
+    if (!tr) return null;
+    tr.click();
+    const el = Array.from(document.querySelectorAll('#detail .d-season'))
+      .filter(x => x.querySelector('.lab').textContent === 'Who has looked')[0];
+    return el ? el.querySelector('.sub').textContent.replace(/\s+/g, ' ') : null;
+  });
+  say(auSub && /The only country of 3/.test(auSub) && !/1 countries/.test(auSub),
+      'a single detected country reads as "the only country of 3", not "1 countries"');
+
   /* ---------- 4. the detail block ---------- */
   /* a country in range that nobody has sampled */
   const unkCell = (() => {
