@@ -578,6 +578,18 @@ ev({id:'ebo-tz-res', g:'ebo', p:'Bombali virus (in bats)', place:'Kyela District
     route:null, host:'Mops condylurus',
     note:'The first ebolavirus of any kind reported in Tanzania, found when a collection of 349 free-tailed bats from Tanzania and C\u00f4te d\u2019Ivoire was screened retrospectively: one positive out of 70 Angolan free-tailed bats, 850\u202fkm southwest of the Kenyan site and 1,260\u202fkm north of the Mozambican one, and it groups with the Kenyan strains. The bat came from a palm tree holding several hundred of its own species, next to a neighbourhood where people collect the guano from under it as fertiliser. None of the 228 bats tested for antibodies had any.',
     src:'D\u00fcx et al. 2024, Viruses 16(8):1227 (PMID 39205201)'});
+/* MADAGASCAR, added 2026-12-29. The island's only filovirus record, and it is antibody, not virus.
+ * It goes in `ebo` rather than `oth` because the antigen is Zaire ebolavirus glycoprotein, named,
+ * and because the watchlist can now hold it safely: as of this change an `(antibodies only)` record
+ * is excluded from the watchlist and cannot mark a surveillance cell `detected`, so the group no
+ * longer decides whether a serological record is read as a detection. Two of the three bats that got
+ * range layers yesterday are the hosts. */
+ev({id:'ebo-mg-res', g:'ebo', p:'Ebola-related filoviruses (antibodies only)',
+    place:'Moramanga District, one of four study sites', country:'Madagascar',
+    lat:-18.95, lon:48.23, cases:null, deaths:null, start:'2013-11', end:'2016-01', type:'reservoir',
+    route:null, host:'Pteropus rufus and Rousettus madagascariensis; Eidolon dupreanum seronegative',
+    note:'The first serological evidence of filovirus exposure in any Malagasy wildlife, and it is exposure: no filovirus has ever been found in a Malagasy bat, by sequence or by isolate. 740 fruit bats were caught at four sites in 18 sampling events from November 2013 to January 2016 and screened on a Luminex assay against Ebola and Marburg glycoproteins alongside Hendra, Nipah and Cedar antigens. Antibody binding Zaire ebolavirus glycoprotein came up in 21 of 201 Madagascan flying foxes (10.4%) and 19 of 225 Madagascan rousettes (8.4%) at the mean cut-off, 26 and 27 at the lenient one and 9 and 15 at the strict one; all three thresholds are published and the map quotes the middle. Nothing reacted to Marburg, in any species. The authors themselves flag the weaker half: the Ebola assay for the flying fox met only one of their three criteria for analysis, on specificity and validation, so they reported those model fits in the supplement rather than the main text. The rousette’s titres were the high ones. And the detail that undercuts the risk maps: all 314 Madagascan fruit bats, the species whose distribution put Madagascar inside the published “zoonotic niche” of both Ebola and Marburg in the first place, were seronegative to both. Its African sister species carries a receptor substitution that makes it refractory to Ebola. The dot sits at the one site the paper names; the other three are only in the earlier field papers, so this is not the whole study area.',
+    src:'Brook et al. 2019, J Anim Ecol 88(7):1001-1016 (PMID 30908623, doi 10.1111/1365-2656.12985), read in full at PMC7122791; seroprevalences are Table 1, 2013-2016 field data only. Its 2022 corrigendum (J Anim Ecol 91(10):2149, PMID 36104944, doi 10.1111/1365-2656.13805) was read first and changes nothing here: a delta-AIC axis in Figure 4 and three supplementary figures was mis-scaled by a typo in the plotting code, the underlying data and the Table S7 values are unchanged. Madagascar’s place in the filovirus niche maps: Pigott et al. 2014 and 2015, cited by this paper'});
 /* Reston used to be ONE event spanning 1989-2009 with 6 cases, which conflated two separate
  * episodes twenty years apart and in different animals, and undercounted both: CDC records 3
  * seroconversions at the monkey facilities in 1989 and 6 among pig workers in 2008. */
@@ -1649,6 +1661,14 @@ function watchlist(events, forest){
   events.forEach(function(e){
     if (e.type !== 'reservoir') return;
     if (WATCH_GROUPS.indexOf(e.g) < 0) return;
+    /* ANTIBODY IS NOT A DETECTION, and this list says "a published detection of this virus in
+     * bats" in so many words. An `(antibodies only)` record is cross-reactive serology: exposure
+     * to something in the family, with no sequence and no isolate. Letting one through would put
+     * a row on the page claiming a virus is in a country's bats when what is published is that
+     * its bats have met something related. Latent until 29 Dec 2026, when `ebo-mg-res` became the
+     * first antibody-only record in a watch group; the suffix strip below handles the virus NAME,
+     * which is a different bug and still needed. */
+    if (/\(antibodies only\)\s*$/.test(String(e.p))) return;
     if (humanCountry[e.g + '\u0000' + e.country]) return;
     (byKey[e.g + '\u0000' + e.country] = byKey[e.g + '\u0000' + e.country] || []).push(e);
   });
@@ -1921,6 +1941,13 @@ function surveillance(events, species){
   var det = {};
   events.forEach(function(e){
     if (e.type !== 'reservoir') return;
+    /* The same rule as the watchlist, for the same reason: a cell marked `detected` says the virus
+     * itself was found, and a detection WINS over a curated survey row below, so an antibody-only
+     * record reaching this map would overwrite an honest `serologic` cell with a false `detected`.
+     * The right state for cross-reactive serology is `serologic`, which the curated SURVEYS rows
+     * carry (Papua New Guinea and Indonesia for Hendra are exactly that). No cell changes today:
+     * no antibody-only record's virus name is in SURV_UNIVERSE. */
+    if (/\(antibodies only\)\s*$/.test(String(e.p))) return;
     var v = String(e.p).replace(/\s*\((?:in bats|in horses|antibodies only)\)\s*$/, '').trim();
     (det[v + '\u0000' + e.country] = det[v + '\u0000' + e.country] || []).push(e.id);
   });

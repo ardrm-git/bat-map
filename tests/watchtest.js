@@ -13,12 +13,28 @@ const DJ = JSON.parse(fs.readFileSync(require('path').join(__dirname,'..','data.
   let bad=0; const W = DJ.watch;
 
   // ---- the build-time block must obey its own stated criterion ----
+  // The criterion is a published DETECTION with no human case. Antibody-only records are
+  // cross-reactive serology, not detections, and the page states the criterion in those words,
+  // so they are excluded - see the comment on that filter in build-data.js.
+  const abOnly = e => /\(antibodies only\)\s*$/.test(String(e.p));
   const human = new Set(), res = {};
   DJ.outbreaks.forEach(e=>{ if(e.type==='human') human.add(e.g+'|'+e.country);
-    if(e.type==='reservoir') (res[e.g+'|'+e.country]=res[e.g+'|'+e.country]||[]).push(e); });
+    if(e.type==='reservoir' && !abOnly(e)) (res[e.g+'|'+e.country]=res[e.g+'|'+e.country]||[]).push(e); });
   const expect = Object.keys(res).filter(k=>W.groups.includes(k.split('|')[0]) && !human.has(k));
   if(expect.length !== W.rows.length){ bad++; console.log('FAIL  row count', expect.length, W.rows.length); }
-  else console.log('ok    '+W.rows.length+' rows, exactly the reservoir-without-human pairs in '+W.groups.join('/'));
+  else console.log('ok    '+W.rows.length+' rows, exactly the detection-without-human pairs in '+W.groups.join('/'));
+
+  // and the exclusion is real, not vacuous: every antibody-only record in a watch group whose
+  // country has no human case of that group must be absent from the rows. If this list ever
+  // comes back empty the guard has stopped testing anything, which is itself a failure.
+  const abWatch = DJ.outbreaks.filter(e=>e.type==='reservoir' && abOnly(e)
+    && W.groups.includes(e.g) && !human.has(e.g+'|'+e.country));
+  if(!abWatch.length){ bad++; console.log('FAIL  no antibody-only record in a watch group: this guard tests nothing'); }
+  abWatch.forEach(e=>{
+    if(W.rows.some(r=>r.dets.includes(e.id) || (r.g===e.g && r.country===e.country))){
+      bad++; console.log('FAIL  antibody-only record is on the watchlist', e.id); }
+  });
+  if(abWatch.length) console.log('ok    '+abWatch.length+' antibody-only record(s) in a watch group, none of them listed: '+abWatch.map(e=>e.id).join(', '));
 
   W.rows.forEach(r=>{
     if(human.has(r.g+'|'+r.country)){ bad++; console.log('FAIL  country has a human case', r.country, r.g); }
