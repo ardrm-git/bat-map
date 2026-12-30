@@ -1750,7 +1750,21 @@ var SURV_UNIVERSE = {
   'Hendra virus':     ['palc', 'pcon', 'ppol'],
   'Marburg virus':    ['raeg'],
   'Bombali virus':    ['mcon'],
-  'Ebola virus (Zaire)': ['mcon', 'ehel'],
+  /* `pruf` and `rmad` joined the Ebola universe on 30 Dec 2026, and the reason is a symmetry
+   * already in this table: `ehel` is here on ANTIBODY ALONE -- Ebola virus has never been
+   * isolated or sequenced from any bat, as this virus's own note says -- so the two Malagasy
+   * species with published anti-EBOV-Gp antibody qualify by exactly the standard that put
+   * E. helvum here. All three Malagasy ranges list Madagascar and nothing else, so this adds ONE
+   * cell, and that cell is filled rather than blank: the Europe problem (95 cells, 94 of them
+   * false blanks) cannot arise from a one-country range.
+   * `edup` is deliberately NOT here. All 314 of them assayed seronegative to both filovirus
+   * antigens, so it has no antibody basis, and adding it would change no cell while asserting
+   * something the data contradict. Marburg is NOT given these ranges either, though the same
+   * survey tested MARV-Gp on the same bats and found nothing: `raeg` is in the Marburg universe
+   * because Marburg has been ISOLATED from it, and no Malagasy bat meets that standard. The
+   * Marburg zero is carried in the Madagascar Ebola cell's result instead, where it is evidence
+   * about one survey rather than a claim about a reservoir. Sudan virus was not tested. */
+  'Ebola virus (Zaire)': ['mcon', 'ehel', 'pruf', 'rmad'],
   'Sudan virus':      ['mcon', 'ehel']
 };
 /* EUROPE'S BAT LYSSAVIRUSES ARE DELIBERATELY NOT IN THIS UNIVERSE, and the reason matters more
@@ -1775,7 +1789,9 @@ var SURV_VIRUS_NOTE = {
     'genome. Every bat record of it is an antibody, and antibody assays for filoviruses '+
     'cross-react. So no country in this layer can be "detected" for this virus, and that is a '+
     'fact '+
-    'about the virus rather than about any country’s surveillance.',
+    'about the virus rather than about any country’s surveillance. Madagascar’s cell was added on '+
+    '30 December 2026, after the sweep date below, and brought with it the only published zero for '+
+    'MARBURG in Malagasy bats — read it there, because Marburg’s own cells cannot carry it.',
   'Sudan virus':
     'Like Ebola virus, Sudan virus has never been isolated from a bat or sequenced from one. '+
     'It has killed people in Uganda, Sudan and South Sudan for fifty years and its reservoir is '+
@@ -1818,6 +1834,24 @@ var SURVEYS = [
     src:'Pourrut et al. 2009, BMC Infect Dis 9:159 (PMID 19785757); Pourrut et al. 2007, '+
       'J Infect Dis 196 Suppl 2:S176–83 (PMID 17940947); both as tabulated by Kyeremeh et al. '+
       '2026, Front Vet Sci (PMID 41716319)' },
+
+  { country:'Madagascar', virus:'Ebola virus (Zaire)', state:'serologic', n:426, years:'2013–16',
+    taxa:'Pteropus rufus (201) and Rousettus madagascariensis (225), four sites, 18 sampling events; '+
+      'Eidolon dupreanum (314) assayed alongside them',
+    assay:'Luminex Bio-Plex against Ebola and Marburg soluble glycoproteins, with Hendra, Nipah '+
+      'and Cedar antigens on the same panel',
+    result:'Antibody binding Zaire ebolavirus glycoprotein in 21 of 201 P. rufus (10.4%) and 19 of '+
+      '225 R. madagascariensis (8.4%) at the mean cut-off; 26 and 27 at the lenient threshold, 9 '+
+      'and 15 at the strict one. Nothing reacted to MARBURG glycoprotein in any species, which '+
+      'makes this a published zero for Marburg in Malagasy bats even though Marburg’s own cells '+
+      'cannot carry it. All 314 E. dupreanum were seronegative to both filovirus antigens — and '+
+      'that is the species whose distribution put Madagascar inside the published zoonotic niche '+
+      'of both viruses in the first place. The authors flag that their Ebola assay for P. rufus '+
+      'met only one of their three criteria on specificity and validation, so they reported those '+
+      'model fits in the supplement only; the rousette’s titres were the high ones. No filovirus '+
+      'has ever been sequenced or isolated from a Malagasy bat.',
+    src:'Brook et al. 2019, J Anim Ecol 88(7):1001–1016 (PMID 30908623), Table 1; its 2022 '+
+      'corrigendum (PMID 36104944) corrects a mis-scaled figure axis and no data' },
 
   /* ---- Hendra ---- */
   /* Both rows come from one paper that set out to test whether Wallace's Line bounds Nipah, and
