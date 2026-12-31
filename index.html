@@ -2153,10 +2153,7 @@ function buildControls(){
   document.getElementById('f-res').onchange   = function(){ state.res=this.checked; drawEvents(); };
   document.getElementById('f-forest').onchange= function(){ state.forest=this.checked; drawLayers(); };
 
-  document.getElementById('c-human').textContent =
-    DATA.outbreaks.filter(function(e){return e.type==='human';}).length;
-  document.getElementById('c-res').textContent =
-    DATA.outbreaks.filter(function(e){return e.type!=='human';}).length;
+  setTypeCounts();
 
   drawForestNote();
 
@@ -2678,6 +2675,19 @@ function setLiveStatus(mode, updated, note, asof){
   }
 }
 
+/* The two counters beside the layer checkboxes. Called at init AND from applyLive: a live
+   database row can add an event the bundle does not have, and until 31 Dec 2026 these were
+   written once at init, so such an event was drawn on the map and missing from the counts.
+   The per-route counts above are deliberately NOT recomputed here: a live row carries the
+   prose `route` but not the derived class `rt`, so recomputing them would move events into
+   the unknown bucket and understate every named route. */
+function setTypeCounts(){
+  document.getElementById('c-human').textContent =
+    DATA.outbreaks.filter(function(e){return e.type==='human';}).length;
+  document.getElementById('c-res').textContent =
+    DATA.outbreaks.filter(function(e){return e.type!=='human';}).length;
+}
+
 function applyLive(rows){
   if(!rows || !rows.length) return;
   var byId = new Map();
@@ -2694,6 +2704,7 @@ function applyLive(rows){
     changed++;
   });
   if(changed){
+    setTypeCounts();
     var newMax = Math.max(YMAX, d3.max(DATA.outbreaks, yearOf) || YMAX);
     if(newMax > YMAX){
       /* live data runs past the end of the timeline: extend it, carrying the
