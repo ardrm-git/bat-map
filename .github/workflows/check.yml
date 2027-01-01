@@ -42,11 +42,11 @@ jobs:
           echo "markdown bold markers in data.json: $n"
           test "$n" -eq 0
 
-      - name: Browser tests (season, watchlist, surveillance, stale-data guards)
+      - name: Browser tests (season, watchlist, surveillance, stale-data and live-merge guards)
         run: |
           python3 -m http.server 8977 >/dev/null 2>&1 &
           sleep 2
-          for t in seasontest staletest survtest watchtest; do
+          for t in seasontest staletest survtest watchtest livetest; do
             echo "::group::$t"
             node "tests/$t.js"
             echo "::endgroup::"
