@@ -16,7 +16,10 @@ const fs = require('fs');
 const D3 = fs.readFileSync(require('path').join(__dirname,'..','node_modules','d3','dist','d3.min.js'),'utf8');
 const BASE = JSON.parse(fs.readFileSync(require('path').join(__dirname,'..','data.json'),'utf8'));
 
-const STATES = ['detected', 'serologic', 'surveyed', 'pooled', 'unknown'];
+/* Every state the layer can produce. `related` joined on 1 Jan 2027 with the henipavirus
+   block. The assertion below checks this list against the build's own counts, so a state added
+   to the builder without being added here fails rather than slipping past the arithmetic. */
+const STATES = ['detected', 'related', 'serologic', 'surveyed', 'pooled', 'unknown'];
 
 function launch(doctored) {
   return (async () => {
@@ -42,6 +45,12 @@ function launch(doctored) {
 
   /* ---------- 1. the build's own arithmetic ---------- */
   say(!!S && Array.isArray(S.blocks) && S.blocks.length > 0, 'data.json carries a surveillance layer');
+
+  /* the builder's counts object must name exactly the states this test knows about */
+  const countKeys = S.blocks.length
+    ? Object.keys(S.blocks[0].counts).filter(k => k !== 'total').sort() : [];
+  say(countKeys.join(',') === STATES.slice().sort().join(','),
+      'the test knows every state the builder counts (' + countKeys.join(', ') + ')');
   let arith = true, detail = [];
   S.blocks.forEach(b => {
     const n = {};
@@ -221,6 +230,60 @@ function launch(doctored) {
     say(!lies, 'an "(antibodies only)" record does not make the watchlist say Nipah was never seen ' +
         'in a person: ' + JSON.stringify(got.rows).slice(0, 150));
     await r.b.close();
+  }
+
+  /* ---------- 7. regression: an antibody-only record must not render as a DETECTION ----------
+   * The build has skipped these since 29 Dec 2026, but the page derives detections again from
+   * whatever it is holding, and that copy of the guard was missing. It was invisible until the
+   * henipavirus block put two antibody-only records inside the layer's universe, whereupon
+   * Cameroon and Eq. Guinea printed "found in bats here" off records whose own titles say
+   * "antibodies only". This asserts the page agrees with the build, and fails if the fixture
+   * it depends on stops existing. */
+  {
+    const universe = {};
+    BASE.surveillance.blocks.forEach(bk => { universe[bk.virus] = 1; });
+    const strip = v => String(v).replace(/\s*\((?:in bats|in horses|antibodies only)\)\s*$/, '').trim();
+    const abOnly = BASE.outbreaks.filter(e => e.type === 'reservoir' &&
+      /\(antibodies only\)\s*$/.test(String(e.p)) && universe[strip(e.p)]);
+    say(abOnly.length > 0, 'there is an antibody-only record inside the layer\'s universe to test ' +
+        'with (' + abOnly.map(e => e.id).join(', ') + ')');
+
+    if (abOnly.length) {
+      /* The invariant, stated exactly: with no live rows injected, the page must render the same
+       * state for every cell as the build computed. The missing guard broke it by UPGRADING two
+       * curated `serologic` cells to `detected`. Madagascar shows why the check cannot simply
+       * demand that every antibody-only country reads "antibody only": that country also holds a
+       * sequenced genome, so its cell is a detection on other evidence and the build says so. */
+      const r = await launch(null);
+      /* read off the rendered bar: each segment's title is "<n> <label>" */
+      const LABEL = { detected:'found in bats here', related:'a relative, not this virus',
+                      serologic:'antibody only', surveyed:'looked, found none',
+                      pooled:'looked, result pooled', unknown:'no survey found' };
+      say(STATES.every(st => LABEL[st]), 'the test has a rendered label for every state');
+      const pageRows = await r.p.evaluate(() =>
+        Array.from(document.querySelectorAll('#surv-sum .sv-row')).map(x => ({
+          virus: (x.querySelector('.who') || {}).textContent,
+          segs: Array.from(x.querySelectorAll('.sv-bar i')).map(i => i.getAttribute('title'))
+        })));
+      const mismatch = BASE.surveillance.blocks.map(b => {
+        const got = pageRows.filter(x => x.virus === b.virus)[0];
+        if (!got) return b.virus + ': missing from the page';
+        const diff = STATES.filter(st => {
+          /* a zero-count state draws no segment, which is the same statement as "0" */
+          const seg = got.segs.filter(t => t === b.counts[st] + ' ' + LABEL[st]);
+          return b.counts[st] === 0 ? got.segs.some(t => new RegExp(' ' + LABEL[st] + '$').test(t))
+                                    : seg.length !== 1;
+        });
+        return diff.length ? b.virus + ': ' + diff.map(st =>
+          st + ' should be ' + b.counts[st]).join(', ') + ' | drawn: ' + got.segs.join(' / ') : '';
+      }).filter(Boolean);
+      say(mismatch.length === 0, 'with no live rows the page renders the build\'s own states, so ' +
+          'an antibody-only record cannot upgrade a cell to a detection' +
+          (mismatch.length ? ' | ' + mismatch.join(' ; ') : ''));
+      say(r.errs.length === 0, 'no console errors on the henipavirus block' +
+          (r.errs.length ? ': ' + r.errs[0] : ''));
+      await r.b.close();
+    }
   }
 
   console.log(bad ? 'SURVTEST: ' + bad + ' FAILURES' : 'SURVTEST: PASS');

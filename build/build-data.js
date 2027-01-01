@@ -1146,7 +1146,7 @@ const species = [
   iucn:'Least Concern (all seven)',
   countries:['Bangladesh','Bhutan','Cambodia','China','Hong Kong','India','Indonesia','Laos','Malaysia','Myanmar','Nepal','Philippines','Singapore','Thailand','Vietnam'],
   src:'IUCN Red List, countries of occurrence (native, extant), from the current global assessment of each of the seven species: R. sinicus 2019, R. affinis 2020, R. malayanus 2019, R. marshalli 2019, R. pusillus 2019, R. shameli 2020 and R. acuminatus 2019 — every one of them Least Concern. This layer is a union of seven country lists, not one species’ range',
-  note:'The horseshoe bats a sarbecovirus has actually been found in, and the layer to read for the virus rather than for the bat. Seven species, every one of them of mainland Southeast Asia or southern China, each named in this map’s own detection records: R. sinicus (the SARS-related viruses at Shitou cave, Yunnan), R. affinis (RaTG13 at the Mojiang mineshaft), R. malayanus, R. marshalli and R. pusillus (BANAL-52 and BANAL-236 in the Vientiane karst), R. shameli (Steung Treng, Cambodia) and R. acuminatus (RacCS203, Chachoengsao, Thailand). Their combined range is fifteen countries against the genus layer’s fifty-two, and that is what the layer is for: narrowing the claim from "horseshoe bats live here" to "a species these viruses have been found in lives here" pulls it back from half of Asia and Africa to the karst belt and its margins. Two things it leaves out on purpose. Sarbecoviruses are not only Asian — Khosta-1 and Khosta-2 were found in greater and lesser horseshoe bats in caves near Sochi, and those two species are assessed between them over sixty-nine countries from Portugal to Japan, so they are named here rather than shaded: a layer covering most of the Old World would say less than this one does, and the Russian detection is on the map as a dot either way. And a host species is not a virus: most of these fifteen countries have never had a bat sarbecovirus survey published, which is the same gap the "Who has looked" layer counts for the other five viruses.'},
+  note:'The horseshoe bats a sarbecovirus has actually been found in, and the layer to read for the virus rather than for the bat. Seven species, every one of them of mainland Southeast Asia or southern China, each named in this map’s own detection records: R. sinicus (the SARS-related viruses at Shitou cave, Yunnan), R. affinis (RaTG13 at the Mojiang mineshaft), R. malayanus, R. marshalli and R. pusillus (BANAL-52 and BANAL-236 in the Vientiane karst), R. shameli (Steung Treng, Cambodia) and R. acuminatus (RacCS203, Chachoengsao, Thailand). Their combined range is fifteen countries against the genus layer’s fifty-two, and that is what the layer is for: narrowing the claim from "horseshoe bats live here" to "a species these viruses have been found in lives here" pulls it back from half of Asia and Africa to the karst belt and its margins. Two things it leaves out on purpose. Sarbecoviruses are not only Asian — Khosta-1 and Khosta-2 were found in greater and lesser horseshoe bats in caves near Sochi, and those two species are assessed between them over sixty-nine countries from Portugal to Japan, so they are named here rather than shaded: a layer covering most of the Old World would say less than this one does, and the Russian detection is on the map as a dot either way. And a host species is not a virus: most of these fifteen countries have never had a bat sarbecovirus survey published, which is the same gap the "Who has looked" layer counts for the other six viruses.'},
  {id:'mcon', name:'Mops condylurus', common:'Angolan free-tailed bat', g:'ebo', iucn:'Least Concern',
   countries:['Angola','Benin','Botswana','Burkina Faso','Burundi','Cameroon','Dem. Rep. Congo','C\u00f4te d\'Ivoire','eSwatini','Ethiopia','Gambia','Ghana','Guinea','Kenya','Malawi','Mali','Mozambique','Namibia','Niger','Nigeria','Rwanda','S. Sudan','Senegal','Sierra Leone','Somalia','South Africa','Sudan','Tanzania','Togo','Uganda','Zambia','Zimbabwe'],
   src:'IUCN Red List, assessed 2016 (Least Concern): countries of occurrence, native and extant',
@@ -1748,6 +1748,21 @@ console.log('watchlist   :', watch.rows.length, 'rows |',
 var SURV_UNIVERSE = {
   'Nipah virus':      ['pmed', 'pvam'],
   'Hendra virus':     ['palc', 'pcon', 'ppol'],
+  /* THE AFRICAN AND MALAGASY HENIPAVIRUSES, added 1 Jan 2027, and the one row in this table
+   * that is keyed to a genus rather than a named virus. The reason is a property of the
+   * literature, not a convenience: these surveys test for the GENUS, with cross-reactive Nipah,
+   * Hendra and Ghana virus glycoprotein panels, because almost nothing here has been isolated.
+   * Asking "has anyone looked for a henipavirus in this country's fruit bats?" is therefore the
+   * question the papers actually answer, and it is the same question in every one of them. That
+   * is what makes this different from the `ebo` group, where a group-level cell would average
+   * Ebola virus (31 human outbreaks, never found in a bat) against Bombali virus (bat detections
+   * in five countries, never seen in a person) into nonsense.
+   * All three Malagasy ranges are here, INCLUDING `edup`, which is deliberately absent from the
+   * Ebola universe: for filoviruses all 314 E. dupreanum assayed were seronegative, whereas for
+   * henipaviruses that species carries both the highest antibody rate Iehle found (14 of 73) and
+   * the Angavokely virus genome. The evidence decides the universe, species by species and virus
+   * by virus; membership of one is never inherited from another. */
+  'Henipaviruses':    ['ehel', 'edup', 'pruf', 'rmad'],
   'Marburg virus':    ['raeg'],
   'Bombali virus':    ['mcon'],
   /* `pruf` and `rmad` joined the Ebola universe on 30 Dec 2026, and the reason is a symmetry
@@ -1801,6 +1816,16 @@ var SURV_VIRUS_NOTE = {
   'Bombali virus':
     'Bombali virus has never been recorded in a person, in any country, so its country cells say '+
     'where the virus has been found in bats and nothing about human risk.',
+  'Henipaviruses':
+    'Keyed to the genus, because the surveys are: almost every African and Malagasy henipavirus '+
+    'record is antibody raised against a cross-reactive Nipah, Hendra or Ghana virus glycoprotein, '+
+    'and only two of these viruses have ever been sequenced in full — Ghana virus and Angavokely '+
+    'virus. Neither has been isolated, and no human case of henipavirus encephalitis has ever been '+
+    'documented in Africa, so these cells say where a henipavirus is in the bats and nothing about '+
+    'human disease. Ten of the thirteen answered cells rest wholly or partly on one continent-wide '+
+    'study of 2,013 straw-coloured fruit bats, which found antibody binding in every population it '+
+    'sampled — so the shape of this block is as much a map of where that team went as of where the '+
+    'virus is. The whole block was added on 1 January 2027, after the sweep date below.',
   'Hendra virus':
     'The only virus in this layer with no blank cell: every country in its mapped range has had '+
     'its bats looked at for it. That is what three countries buys you, against forty-six for '+
@@ -1958,6 +1983,124 @@ var SURVEYS = [
       'seropositive for Sudan virus across all three countries, and no viral RNA in the 665 '+
       'samples tested.',
     src:'De Nys et al. 2018, Emerg Infect Dis 24(12):2228\u201340 (PMID 30307845)' },
+  /* ---- African and Malagasy henipaviruses ----
+   * Ten of these twelve rows lean on one study, Peel 2013, which sampled 2,013 Eidolon helvum at
+   * twelve sites and found Nipah-glycoprotein binding antibody in EVERY population. Where it
+   * says a sample was too small for a reliable rate, this layer says so too rather than quoting
+   * a percentage the authors refused to quote. Ghana's cell is not here as a survey row: it is
+   * DERIVED from the map's own detection record, and this row only lends it a source. */
+  { country:'Ghana', virus:'Henipaviruses', state:'detected', n:215, years:'2008',
+    taxa:'Eidolon helvum, Kumasi zoo colony',
+    assay:'semi-nested RT-PCR on droppings; Luminex serology in companion studies',
+    result:'RNA of three different novel henipaviruses in 3 of 215 droppings, one of them Ghana '+
+      'virus, whose near-complete genome is one of only two in Africa. None has been isolated in '+
+      'any cell line.',
+    src:'Drexler et al. 2009, PLoS One 4(7):e6367 (PMID 19636378); Hayman et al. 2008, PLoS One '+
+      '3(7):e2739 (PMID 18648649) for the serology' },
+  /* Madagascar is a detection whose record sits on this map under the virus's OWN name,
+   * "Angavokely virus (henipavirus)", which exact-name derivation cannot match against a cell
+   * keyed to the genus. Renaming the event to fit the layer would be the wrong way round, so the
+   * row names the map event instead and the builder checks that the id exists. */
+  { country:'Madagascar', virus:'Henipaviruses', state:'detected', dets:['oth-mg-2022'],
+    n:206, years:'2018–19',
+    taxa:'Eidolon dupreanum, Pteropus rufus, Rousettus madagascariensis',
+    assay:'metagenomic sequencing of urine; ELISA and neutralisation in the earlier survey',
+    result:'Angavokely virus, a nearly complete 16,740-nucleotide genome from urine, in 10 of 206 '+
+      'sequenced bats — all of them Eidolon dupreanum at one roost. Thirteen years earlier the '+
+      'same island gave antibody in all three fruit bats and a confirmation rate so low that the '+
+      'authors inferred a henipavirus too divergent for a Malaysian Nipah assay to see properly.',
+    src:'Madera et al. 2022, J Virol 96(18):e0092122 (PMID 36040175); Iehlé et al. 2007, Emerg '+
+      'Infect Dis 13(1):159–61 (PMID 17370536)' },
+  { country:'Cameroon', virus:'Henipaviruses', state:'serologic', n:531, years:'2004–07 and 2018–20',
+    taxa:'Eidolon helvum',
+    assay:'pseudotype neutralisation (2014); bead-based multiplex binding confirmed by ELISA (2025)',
+    result:'Two surveys, a decade apart, both antibody and no virus: 21 of 44 bats around Yaoundé '+
+      'neutralised a henipavirus pseudotype, and 19 of 531 transudates from the Centre and North '+
+      'regions bound Hendra, Nipah or Ghana virus glycoprotein (Centre 12 of 291, North 7 of 240). '+
+      'The second study found no henipavirus RNA in any sample, and every rodent and shrew it '+
+      'tested was negative.',
+    src:'Pernet et al. 2014, Nat Commun 5:5342 (PMID 25405640); Mbu\u2019u et al. 2025, BMC Vet Res '+
+      '21(1):93 (PMID 39994638)' },
+  { country:'Eq. Guinea', virus:'Henipaviruses', state:'serologic', n:73, years:'2010–11',
+    taxa:'Eidolon helvum annobonensis on Annobón, and E. helvum on Bioko and Rio Muni',
+    assay:'Luminex binding and inhibition, virus neutralisation, western blot',
+    result:'Antibody in a population of 1,600–2,500 bats on Annobón, far below any plausible '+
+      'critical community size for an acute immunising infection — which is why the island was '+
+      'sampled at all. Binding was confirmed by neutralisation and western blot, and 2 of 118 '+
+      'Annobón bats neutralised Nipah glycoprotein outright; on Bioko, 32% of the 49 strongest '+
+      'binders neutralised.',
+    src:'Peel et al. 2012, PLoS One 7(1):e30346 (PMID 22253928); Peel et al. 2013, Nat Commun 4:2770 (PMID 24253424)' },
+  { country:'Tanzania', virus:'Henipaviruses', state:'serologic', n:222, years:'to 2011',
+    taxa:'Eidolon helvum',
+    assay:'Luminex binding assay and Nipah virus neutralisation; Paramyxovirinae RT-PCR on urine',
+    result:'11 of 222 bats neutralised Nipah glycoprotein, the highest neutralising rate of any '+
+      'site in the continent-wide study, on top of the binding antibody found everywhere. Urine '+
+      'pools from Tanzanian and Ugandan sites also yielded paramyxovirus polymerase sequences '+
+      'close to those from Ghanaian bats — but those are paramyxoviruses, not shown to be '+
+      'henipaviruses, so they do not make this a detection. One positive Tanzanian pool came from '+
+      'six bats that were all seronegative.',
+    src:'Peel et al. 2013, Nat Commun 4:2770 (PMID 24253424)' },
+  { country:'Kenya', virus:'Henipaviruses', state:'serologic', n:null, years:'to 2011',
+    taxa:'Eidolon helvum',
+    assay:'Luminex binding assay',
+    result:'One of the twelve populations in the continent-wide study, all of which carried '+
+      'antibody binding Nipah glycoprotein; the mean across the study was 42% of bats, with adult '+
+      'rates from 29% to 60%.',
+    src:'Peel et al. 2013, Nat Commun 4:2770 (PMID 24253424)' },
+  { country:'Dem. Rep. Congo', virus:'Henipaviruses', state:'serologic', n:null, years:'to 2011',
+    taxa:'Eidolon helvum',
+    assay:'Luminex binding assay',
+    result:'One of the twelve populations in the continent-wide study, all of which carried '+
+      'antibody binding Nipah glycoprotein. No henipavirus has been sequenced from a Congolese '+
+      'bat; the virus RNA found near Brazzaville, across the river, is a relative rather than a '+
+      'member of the genus — see the Congo cell.',
+    src:'Peel et al. 2013, Nat Commun 4:2770 (PMID 24253424)' },
+  { country:'São Tomé and Principe', virus:'Henipaviruses', state:'serologic', n:59, years:'to 2011',
+    taxa:'Eidolon helvum on São Tomé and on Príncipe',
+    assay:'Luminex binding assay with Nipah virus neutralisation on the strongest binders',
+    result:'Both islands carried antibody at rates no different from the mainland, and of the '+
+      'strongest binders tested further, 50% of 20 on São Tomé and 51% of 39 on Príncipe '+
+      'neutralised Nipah glycoprotein. Island populations this small were expected to lose an '+
+      'acute immunising virus, and did not.',
+    src:'Peel et al. 2013, Nat Commun 4:2770 (PMID 24253424)' },
+  { country:'Nigeria', virus:'Henipaviruses', state:'serologic', n:54, years:'2017–19',
+    taxa:'Eidolon helvum taken for bushmeat, Makurdi',
+    assay:'pseudotype neutralisation (PVNA)',
+    result:'36 of 54 sera neutralised a Ghanaian henipavirus — two thirds of the bats, in the same '+
+      'survey whose filovirus result was a clean zero. That contrast is the strongest single '+
+      'argument on this map that the filovirus zeroes are real rather than a failed assay.',
+    src:'Cantoni et al. 2023, Front Public Health 11:1283113 (PMID 38106901)' },
+  { country:'Zambia', virus:'Henipaviruses', state:'serologic', n:312, years:'2008–11',
+    taxa:'Eidolon helvum',
+    assay:'semi-nested RT-PCR on spleen; Luminex binding assay on a small serum sample',
+    result:'25 of 312 spleens, 8%, held paramyxovirus RNA, and of the seven novel viruses among '+
+      'them FIVE were closely related to the genus Henipavirus — related to, not in, which is why '+
+      'this is not a detection. The nine bats bled in the continent-wide study also bound Nipah '+
+      'glycoprotein, too few for a rate the authors would quote.',
+    src:'Muleya et al. 2014, J Vet Med Sci 76(4):611–4 (PMID 24389743); Peel et al. 2013, Nat Commun 4:2770 (PMID 24253424)' },
+  { country:'Uganda', virus:'Henipaviruses', state:'serologic', n:4, years:'to 2011',
+    taxa:'Eidolon helvum',
+    assay:'Luminex binding assay; Paramyxovirinae RT-PCR on urine',
+    result:'Antibody binding was found here as in every other population, but only four bats were '+
+      'bled, too few for a seroprevalence the authors would quote, and this cell should be read as '+
+      '"somebody looked, barely". Urine pools from Ugandan sites did yield paramyxovirus '+
+      'polymerase sequences, which are not shown to be henipaviruses.',
+    src:'Peel et al. 2013, Nat Commun 4:2770 (PMID 24253424)' },
+  { country:'Malawi', virus:'Henipaviruses', state:'serologic', n:12, years:'to 2011',
+    taxa:'Eidolon helvum',
+    assay:'Luminex binding assay',
+    result:'Antibody binding was found here as in every other population, but twelve bats were too '+
+      'few for a seroprevalence the authors would quote. Urine pools from Malawian sites were '+
+      'tested by PCR and nothing was found.',
+    src:'Peel et al. 2013, Nat Commun 4:2770 (PMID 24253424)' },
+  { country:'Congo', virus:'Henipaviruses', state:'related', n:42, years:'2009',
+    taxa:'Eidolon helvum bought from hunters at a Brazzaville market',
+    assay:'semi-nested RT-PCR on 339 samples',
+    result:'Eleven of 42 bats carried RNA of Eidolon paramyxovirus, in at least three distinct '+
+      'groups, one bat carrying two strains. In both published trees the henipaviruses cluster '+
+      'BETWEEN the EPMV sequences: interleaved with the genus, not inside it. So somebody looked '+
+      'here and found a relative, which is neither a detection of a henipavirus nor a zero.',
+    src:'Weiss et al. 2012, Emerg Infect Dis 18(9):1536–7 (PMID 22935105)' },
   { country:'Nigeria', virus:'Ebola virus (Zaire)', state:'serologic', n:278, years:'2017–19',
     taxa:'Eidolon helvum taken for bushmeat, Makurdi',
     assay:'pseudotype neutralisation (PVNA)',
@@ -1979,17 +2122,25 @@ function surveillance(events, species){
      * itself was found, and a detection WINS over a curated survey row below, so an antibody-only
      * record reaching this map would overwrite an honest `serologic` cell with a false `detected`.
      * The right state for cross-reactive serology is `serologic`, which the curated SURVEYS rows
-     * carry (Papua New Guinea and Indonesia for Hendra are exactly that). No cell changes today:
-     * no antibody-only record's virus name is in SURV_UNIVERSE. */
+     * carry (Papua New Guinea and Indonesia for Hendra are exactly that). It changed no cell until
+     * 1 Jan 2027, when the henipavirus block put two antibody-only records inside the universe at
+     * once: without this line Cameroon and Eq. Guinea would read as detections. */
     if (/\(antibodies only\)\s*$/.test(String(e.p))) return;
     var v = String(e.p).replace(/\s*\((?:in bats|in horses|antibodies only)\)\s*$/, '').trim();
     (det[v + '\u0000' + e.country] = det[v + '\u0000' + e.country] || []).push(e.id);
   });
 
+  var haveId = {};
+  events.forEach(function(e){ haveId[e.id] = 1; });
+
   var curated = {};
   SURVEYS.forEach(function(r){
     var k = r.virus + '\u0000' + r.country;
     if (curated[k]) throw new Error('duplicate survey row: ' + k);
+    if (r.dets) r.dets.forEach(function(id){
+      if (!haveId[id]) throw new Error('survey row ' + k + ' names event ' + id +
+        ', which is not on the map');
+    });
     curated[k] = r;
   });
 
@@ -2005,6 +2156,12 @@ function surveillance(events, species){
       /* a detection always wins: it is the only state derived from the map's own records */
       if (ids) return { country:country, state:'detected', dets:ids,
                         src:cur ? cur.src : null };
+      /* A curated row may NAME the map events behind a detection, for the one case exact-name
+       * derivation cannot reach: a cell keyed to a genus whose detection is on the map under the
+       * virus's own specific name (Madagascar, Angavokely virus). The ids are checked against the
+       * events array below, so this still points at the map's own records and cannot drift. */
+      if (cur && cur.dets) return { country:country, state:'detected', dets:cur.dets,
+                                    src:cur.src };
       if (cur) return { country:country, state:cur.state, n:cur.n, years:cur.years,
                         taxa:cur.taxa, assay:cur.assay, result:cur.result, src:cur.src };
       return { country:country, state:'unknown' };
@@ -2017,12 +2174,13 @@ function surveillance(events, species){
     return { virus:virus, ranges:SURV_UNIVERSE[virus], note:SURV_VIRUS_NOTE[virus] || null,
              cells:cells,
              counts:{ total:cells.length, detected:count('detected'),
-                      serologic:count('serologic'), surveyed:count('surveyed'),
-                      pooled:count('pooled'), unknown:count('unknown') },
+                      related:count('related'), serologic:count('serologic'),
+                      surveyed:count('surveyed'), pooled:count('pooled'),
+                      unknown:count('unknown') },
              outsideRange:outside };
   });
 
-  var tot = { total:0, detected:0, serologic:0, surveyed:0, pooled:0, unknown:0 };
+  var tot = { total:0, detected:0, related:0, serologic:0, surveyed:0, pooled:0, unknown:0 };
   blocks.forEach(function(b){ Object.keys(tot).forEach(function(k){ tot[k] += b.counts[k]; }); });
 
   return { swept:'2026-12-17', blocks:blocks, counts:tot,
@@ -2035,7 +2193,8 @@ function surveillance(events, species){
 
 var surv = surveillance(E, species);
 console.log('surveillance:', surv.counts.total, 'cells |',
-  'detected ' + surv.counts.detected + ', serologic ' + surv.counts.serologic +
+  'detected ' + surv.counts.detected + ', related ' + surv.counts.related +
+  ', serologic ' + surv.counts.serologic +
   ', surveyed ' + surv.counts.surveyed + ', pooled ' + surv.counts.pooled +
   ', no survey found ' + surv.counts.unknown);
 surv.blocks.forEach(function(b){
