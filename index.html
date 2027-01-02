@@ -280,6 +280,7 @@
   .sv-bar{display:flex;gap:2px;height:7px;margin:5px 0 4px;border-radius:2px;overflow:hidden}
   .sv-bar i{display:block;height:100%;border-radius:1px;min-width:2px}
   .sv-bar i.sv-det{background:#eef3f6}
+  .sv-bar i.sv-rel{background:#cdd8df}
   .sv-bar i.sv-ser{background:#a8b7c2}
   .sv-bar i.sv-sur{background:#74858f}
   .sv-bar i.sv-poo{background:#4a5862}
@@ -681,7 +682,7 @@
           Cameroon carried antibody that neutralises live Nipah virus, every one of them someone who
           reported handling bats, and the environmental factor that came out strongest there was
           living in an area being deforested &mdash; the one place on this map where that link is a
-          measured number rather than a premise. Eight records is a start, not a sweep.</p>
+          measured number rather than a premise. Eight records is a start, not a sweep &mdash; and on 1 January 2027 the sweep was done, as a <b>Who has looked</b> row of its own: 43 countries of fruit-bat range, 13 of them with a published survey and 30 with none.</p>
         <p class="hint">Human outbreak counts are the most complete layer here but are still not
           complete. The Bangladesh Nipah markers carry the 211 cases the source review could place
           and date, which is 61% of the 348 Bangladesh surveillance has reported since 2001; the
@@ -938,6 +939,18 @@
           most of all for Nipah, where the map has no range layer for Lyle&rsquo;s or the island
           flying fox. That is why Cambodia and Thailand hold Nipah detections from outside the
           range counted here, and they are named where that happens rather than dropped.</p>
+        <p class="hint">One row is keyed to a <b>genus</b> rather than to a named virus, and that
+          is a property of the literature rather than a shortcut. Almost nothing among the African
+          and Malagasy henipaviruses has been isolated, so the surveys test for the genus with
+          cross-reactive Nipah, Hendra and Ghana virus glycoproteins; &ldquo;has anyone looked for a
+          henipavirus in this country&rsquo;s fruit bats?&rdquo; is the question those papers answer,
+          and it is the same question in all of them. That row also carries a state the others do not
+          need: <b>a relative, not this virus</b>, for bats that turned out to hold a virus sitting
+          beside the genus rather than inside it. Calling that a detection would claim a henipavirus
+          nobody has shown; calling it a zero would contradict the paper; calling it unsearched would
+          say nobody looked. Ten of its thirteen answered cells rest wholly or partly on one
+          continent-wide study, so the shape of that row is as much a map of where one team went as
+          of where the virus is.</p>
         <p class="hint"><b>&ldquo;No published survey found&rdquo; means none was found by a
           literature sweep on 17 December 2026 &mdash; not that none exists.</b> Only the
           detections come from this map&rsquo;s own records; every other cell is a paper read by
@@ -1863,6 +1876,13 @@ function watchSummary(){
  * the event set the page is actually holding rather than trusted from the file. */
 var SV_STATES = [
   ['detected',  'sv-det', 'found in bats here'],
+  /* `related` arrived with the henipavirus block on 1 Jan 2027, and it exists for the same reason
+     `serologic` and `pooled` did: four states could not say what a paper actually found. Congo's
+     bats carry RNA of a virus that sits BETWEEN the henipaviruses on the tree — interleaved with
+     the genus, not inside it. Calling that `detected` would claim a henipavirus nobody has shown;
+     calling it `surveyed` would claim a zero the paper contradicts; `unknown` would say nobody
+     looked. It is the nearest thing to a detection, so it sits next to one. */
+  ['related',   'sv-rel', 'a relative, not this virus'],
   ['serologic', 'sv-ser', 'antibody only'],
   ['surveyed',  'sv-sur', 'looked, found none'],
   ['pooled',    'sv-poo', 'looked, result pooled'],
@@ -1876,6 +1896,13 @@ function svLiveDetections(){
   var m = {};
   DATA.outbreaks.forEach(function(e){
     if (e.type !== 'reservoir') return;
+    /* The guard the build has carried since 29 Dec 2026, and which this function was missing.
+       It was latent until 1 Jan 2027: no antibody-only record's virus name was in the layer's
+       universe, so nothing rendered wrongly. The henipavirus block put two there at once, and
+       without this line Cameroon and Eq. Guinea printed "found in bats here" off records whose
+       own titles say "antibodies only" — overriding their honest curated cells. A detection is
+       the virus; antibody is `serologic`. */
+    if (/\(antibodies only\)\s*$/.test(String(e.p))) return;
     m[svVirusOf(e) + '\u0000' + e.country] = 1;
   });
   return m;
@@ -1885,7 +1912,8 @@ function svBlocks(){
   if (!S || !S.blocks) return [];
   var live = svLiveDetections();
   return S.blocks.map(function(b){
-    var counts = { total:0, detected:0, serologic:0, surveyed:0, pooled:0, unknown:0 };
+    var counts = { total:0, detected:0, related:0, serologic:0, surveyed:0,
+                     pooled:0, unknown:0 };
     var cells = b.cells.map(function(c){
       /* a live row can only ever turn a cell INTO a detection, never out of one */
       var st = live[b.virus + '\u0000' + c.country] ? 'detected' : c.state;
@@ -1901,7 +1929,7 @@ function surveillanceSummary(){
   if (!host) return;
   var blocks = svBlocks();
   if (!blocks.length){ host.innerHTML = ''; if (headEl) headEl.textContent = ''; return; }
-  var tot = { total:0, detected:0, serologic:0, surveyed:0, pooled:0, unknown:0 };
+  var tot = { total:0, detected:0, related:0, serologic:0, surveyed:0, pooled:0, unknown:0 };
   blocks.forEach(function(b){ Object.keys(tot).forEach(function(k){ tot[k] += b.counts[k]; }); });
   if (headEl)
     headEl.innerHTML = 'Of the <b>'+tot.total+'</b> country-and-virus pairs inside the reservoir '+
@@ -1947,12 +1975,21 @@ function surveillanceSummary(){
 /* The block shown on any event of a covered virus: has anyone looked in THIS country? */
 function surveillanceBlock(d){
   if (d.type === 'context') return '';
-  var virus = svVirusOf(d), blocks = svBlocks(), b = null;
+  var virus = svVirusOf(d), blocks = svBlocks(), b = null, cell = null;
   for (var i=0;i<blocks.length;i++) if (blocks[i].virus === virus) b = blocks[i];
-  if (!b) return '';
-  var cell = null;
-  b.cells.forEach(function(c){ if (c.country === d.country) cell = c; });
-  if (!cell) return '';
+  if (b) b.cells.forEach(function(c){ if (c.country === d.country) cell = c; });
+  /* Fallback for a cell keyed to a GENUS whose detection is on the map under the virus's own
+     specific name: Angavokely virus carries Madagascar's henipavirus cell, and matching on the
+     virus name alone would show that record no block at all. The cell names the event, so look
+     for the event. */
+  if (!cell) {
+    for (var j=0;j<blocks.length && !cell;j++) blocks[j].cells.forEach(function(c){
+      if (!cell && c.dets && c.dets.indexOf(d.id) >= 0 && c.country === d.country){
+        cell = c; b = blocks[j];
+      }
+    });
+  }
+  if (!b || !cell) return '';
   var head, sub;
   if (cell.state === 'detected'){
     /* the map already says this loudly; the useful fact here is the denominator */
@@ -1972,6 +2009,7 @@ function surveillanceBlock(d){
           'are in the same position. Absence of a detection here is absence of a search.';
   } else {
     head = (cell.state === 'serologic' ? 'Antibody only in ' :
+            cell.state === 'related'   ? 'A relative, not this virus, in ' :
             cell.state === 'pooled'    ? 'Looked for in ' : 'Looked for and not found in ') +
            esc(d.country);
     sub = esc(cell.result || '') +
